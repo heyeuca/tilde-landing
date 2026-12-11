@@ -15,6 +15,19 @@ Built with Next.js (App Router, static export). No webfonts, no client-side data
 
 Copy for all languages lives in [lib/content.ts](lib/content.ts).
 
+## Answer engines
+
+Besides the usual SEO metadata, the page carries content meant to be quoted
+by answer engines and language models:
+
+- An FAQ section per language, also emitted as `FAQPage` JSON-LD
+  ([components/JsonLd.tsx](components/JsonLd.tsx)). Both come from `faq` in
+  `lib/content.ts`, so the markup always matches the visible text.
+- `/llms.txt` ([app/llms.txt/route.ts](app/llms.txt/route.ts)), generated
+  from the English copy at build time.
+
+Keep FAQ answers to what the app's README and privacy policy say.
+
 ## Development
 
 ```bash

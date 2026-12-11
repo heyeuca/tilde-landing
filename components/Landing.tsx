@@ -104,6 +104,18 @@ export default function Landing({ lang }: { lang: Lang }) {
           <p className="privacy-closing">{t.privacy.closing}</p>
         </section>
 
+        <section className="faq">
+          <h2 className="section-heading">{t.faq.heading}</h2>
+          <dl className="faq-list">
+            {t.faq.items.map((item) => (
+              <div className="faq-item" key={item.q}>
+                <dt>{item.q}</dt>
+                <dd>{item.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
         <section className="outro">
           <p className="outro-line">{t.outro.line}</p>
           <div className="outro-actions">
