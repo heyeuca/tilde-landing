@@ -528,22 +528,52 @@ section {
 
 .faq-list {
   margin-top: 1.5rem;
+  border-bottom: 1px solid var(--hairline);
 }
 
 .faq-item {
-  padding: 1.5rem 0;
   border-top: 1px solid var(--hairline);
 }
 
-.faq-item dt {
+.faq-item summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.15rem 0;
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A plus that turns into a minus when the answer is open. */
+.faq-item summary::after {
+  content: "+";
+  flex: none;
+  font-family: var(--font-mono);
+  color: var(--fg-tertiary);
+}
+
+.faq-item[open] summary::after {
+  content: "\2212";
+}
+
+.faq-item summary:hover::after {
+  color: var(--fg);
+}
+
+.faq-item h3 {
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
-.faq-item dd {
+.faq-item p {
   max-width: 40rem;
-  margin-top: 0.45rem;
+  padding-bottom: 1.4rem;
   font-size: 0.9375rem;
   color: var(--fg-secondary);
   text-wrap: pretty;

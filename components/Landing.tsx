@@ -106,14 +106,18 @@ export default function Landing({ lang }: { lang: Lang }) {
 
         <section className="faq">
           <h2 className="section-heading">{t.faq.heading}</h2>
-          <dl className="faq-list">
+          {/* Native <details>: closed by default, no client JS, and the
+              answers stay in the static HTML for crawlers and find-in-page. */}
+          <div className="faq-list">
             {t.faq.items.map((item) => (
-              <div className="faq-item" key={item.q}>
-                <dt>{item.q}</dt>
-                <dd>{item.a}</dd>
-              </div>
+              <details className="faq-item" key={item.q}>
+                <summary>
+                  <h3>{item.q}</h3>
+                </summary>
+                <p>{item.a}</p>
+              </details>
             ))}
-          </dl>
+          </div>
         </section>
 
         <section className="outro">
