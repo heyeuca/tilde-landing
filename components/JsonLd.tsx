@@ -35,7 +35,7 @@ export default function JsonLd({ lang }: { lang: Lang }) {
         "@id": `${url}#app`,
         name: "Tilde",
         // The ja headline carries U+200B wrap hints that are only for layout.
-        headline: t.hero.title.replace(/​/g, ""),
+        headline: t.hero.title.replace(/\u200B/g, ""),
         description: t.summary,
         url,
         inLanguage,

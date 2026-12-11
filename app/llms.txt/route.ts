@@ -30,7 +30,8 @@ export function GET() {
     "",
     ...t.features.items.map((f) => `- **${f.title}**: ${f.body}`),
     "",
-    `## ${t.nonGoals.heading}`,
+    // The page heading ends with a period; a Markdown heading shouldn't.
+    `## ${t.nonGoals.heading.replace(/[.。]$/, "")}`,
     "",
     ...t.nonGoals.list.map((n) => `- ${n}`),
     "",
