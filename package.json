@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "sh scripts/build.sh"
+    "build": "sh scripts/build.sh",
+    "test": "npm run build && node --test tests/landing-clarity.test.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^15.5.25",

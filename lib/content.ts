@@ -14,10 +14,23 @@ export const BREW_COMMAND = "brew install heyeuca/tap/tilde";
 export const LICENSE_URL = "https://github.com/heyeuca/Tilde/blob/main/LICENSE";
 
 export const SITE_URL = "https://tilde.euca.co";
-// Copyright holder in the app's LICENSE and seller on the App Store.
-export const PUBLISHER = { name: "Euca", url: "https://github.com/heyeuca" };
+// Publisher identity for structured data.
+export const PUBLISHER = { name: "euca", url: "https://github.com/heyeuca" };
 
 export type Lang = "en" | "ko" | "ja" | "zh";
+
+export const FAQ_IDS = [
+  "faq-what-is-tilde",
+  "faq-free",
+  "faq-macos-versions",
+  "faq-install",
+  "faq-supported-files",
+  "faq-markdown-preview",
+  "faq-privacy-network",
+  "faq-ide",
+] as const;
+
+export type FaqId = (typeof FAQ_IDS)[number];
 
 // Home path for each locale (trailingSlash-consistent).
 export const LANG_HOME: Record<Lang, string> = {
@@ -71,7 +84,7 @@ export interface Content {
    *  and privacy policy say. */
   faq: {
     heading: string;
-    items: { q: string; a: string }[];
+    items: { id: FaqId; q: string; a: string }[];
   };
   outro: {
     line: string;
@@ -163,8 +176,8 @@ export const content: Record<Lang, Content> = {
           body: "A true document-based Mac app: Open With, Autosave, Versions, Recent Documents, window tabs. All standard, none reinvented.",
         },
         {
-          title: "Fast, then silent",
-          body: "Launches fast, and idle CPU usage is effectively zero. No background work, no indexing, no polling. Ever.",
+          title: "Focused and quiet",
+          body: "Built to focus on a single file, without workspace indexing, sync services, or automatic update polling.",
         },
       ],
       also:
@@ -199,34 +212,42 @@ export const content: Record<Lang, Content> = {
       heading: "Questions, answered.",
       items: [
         {
+          id: "faq-what-is-tilde",
           q: "What is Tilde?",
           a: "Tilde is a free, open-source text editor for macOS. It is made for opening one plain-text or Markdown file, reading it, changing a line, and closing it. It has no projects, plugins, or sidebars.",
         },
         {
+          id: "faq-free",
           q: "Is Tilde free?",
           a: "Yes. Tilde is free and open source under the MIT License, and the source code is on GitHub.",
         },
         {
+          id: "faq-macos-versions",
           q: "Which versions of macOS does Tilde support?",
           a: "Tilde runs on macOS 14 or later. Translating a document in Reader mode needs macOS 15 or later.",
         },
         {
+          id: "faq-install",
           q: "How do I install Tilde?",
           a: "There are three ways: download the .dmg from GitHub, run brew install heyeuca/tap/tilde with Homebrew, or get it from the Mac App Store.",
         },
         {
+          id: "faq-supported-files",
           q: "Which files can Tilde open?",
           a: "Tilde is built for .txt and .md first. It also opens most UTF-based text files, such as .json, .yaml, .toml, .xml, .csv, .log, and .env, including files with no extension like Dockerfile. All of them open as plain text.",
         },
         {
+          id: "faq-markdown-preview",
           q: "Can Tilde preview Markdown?",
           a: "Yes, in two ways. In the editor, headings and bold text are styled while the Markdown syntax stays visible. Reader mode (⌘⇧R) renders the whole document read-only, including tables and highlighted code blocks.",
         },
         {
+          id: "faq-privacy-network",
           q: "Does Tilde collect data or connect to the internet?",
-          a: "No. Tilde has no account, no analytics, and no cloud storage, and every document is processed on your Mac. The one network request is an update check, made only when you choose Check for Updates in the GitHub or Homebrew version.",
+          a: "Tilde has no accounts, no analytics, and no cloud storage, and document processing stays local on your Mac. User-triggered actions can still involve downloads or network access—for example, choosing to translate a document in Reader mode uses Apple's built-in macOS Translation, which may require macOS to download language models, and choosing Check for Updates in the direct-download (GitHub) or Homebrew version checks GitHub for a new release.",
         },
         {
+          id: "faq-ide",
           q: "Can Tilde replace an IDE?",
           a: "No, and it isn't meant to. Tilde has no terminal, Git, plugins, project explorer, or AI features. It is for quickly reading or lightly editing a single file, not for working across a project.",
         },
@@ -320,8 +341,8 @@ export const content: Record<Lang, Content> = {
           body: "macOS 문서 기반 앱의 정석을 따라요. 다음으로 열기, 자동 저장, 버전, 최근 사용 항목, 창 탭까지 모두 macOS 표준 기능 그대로예요.",
         },
         {
-          title: "빠르게, 그리고 조용히",
-          body: "빠르게 실행되고, 유휴 상태의 CPU 사용량은 사실상 0이에요. 백그라운드 작업도, 인덱싱도, 폴링도 전혀 없어요.",
+          title: "가볍고 조용하게",
+          body: "한 번에 파일 하나에 집중하도록 만들었어요. 워크스페이스 인덱싱이나 동기화 서비스, 자동 업데이트 폴링 없이 조용히 동작해요.",
         },
       ],
       also:
@@ -356,34 +377,42 @@ export const content: Record<Lang, Content> = {
       heading: "자주 묻는 질문.",
       items: [
         {
+          id: "faq-what-is-tilde",
           q: "Tilde는 어떤 앱인가요?",
           a: "Tilde는 macOS용 무료 오픈소스 텍스트 에디터예요. 일반 텍스트나 Markdown 파일 하나를 열어 읽고, 한 줄 고친 뒤 닫는 용도로 만들었어요. 프로젝트도, 플러그인도, 사이드바도 없어요.",
         },
         {
+          id: "faq-free",
           q: "Tilde는 무료인가요?",
           a: "네. Tilde는 MIT License로 배포되는 무료 오픈소스 소프트웨어이고, 소스 코드는 GitHub에 공개되어 있어요.",
         },
         {
+          id: "faq-macos-versions",
           q: "어떤 macOS 버전에서 쓸 수 있나요?",
           a: "macOS 14 이상에서 실행돼요. Reader 모드에서 문서를 번역하는 기능은 macOS 15 이상이 필요해요.",
         },
         {
+          id: "faq-install",
           q: "Tilde는 어떻게 설치하나요?",
           a: "세 가지 방법이 있어요. GitHub에서 .dmg를 내려받거나, Homebrew로 brew install heyeuca/tap/tilde를 실행하거나, Mac App Store에서 받을 수 있어요.",
         },
         {
+          id: "faq-supported-files",
           q: "어떤 파일을 열 수 있나요?",
           a: ".txt와 .md가 기본이에요. 그 밖에 .json, .yaml, .toml, .xml, .csv, .log, .env 등 대부분의 UTF 기반 텍스트 파일과 Dockerfile처럼 확장자가 없는 파일도 열 수 있어요. 모두 일반 텍스트 그대로 열려요.",
         },
         {
+          id: "faq-markdown-preview",
           q: "Markdown 미리보기가 되나요?",
           a: "네, 두 가지 방식으로요. 에디터에서는 문법 기호를 그대로 둔 채 제목과 굵은 글씨에 스타일을 입혀요. Reader 모드(⌘⇧R)에서는 표와 하이라이트된 코드 블록까지 문서 전체가 읽기 전용으로 렌더링돼요.",
         },
         {
+          id: "faq-privacy-network",
           q: "Tilde가 데이터를 수집하거나 인터넷에 연결하나요?",
-          a: "아니요. Tilde에는 계정도, 사용 통계 수집도, 클라우드 저장소도 없고, 모든 문서는 Mac 안에서만 처리돼요. 네트워크 요청은 업데이트 확인 하나뿐이고, GitHub·Homebrew 버전에서 ‘업데이트 확인’을 직접 선택했을 때만 보내요.",
+          a: "Tilde에는 계정도, 사용 통계 수집도, 클라우드 저장소도 없고, 문서 처리는 사용자의 Mac 안에서 로컬로 이루어져요. 다만 사용자가 직접 선택한 동작에서는 다운로드나 네트워크 연결이 필요할 수 있어요. 예를 들어 Reader 모드에서 문서 번역을 선택하면 macOS 기본 제공 Apple 번역을 사용하며 macOS 언어 모델 다운로드가 필요할 수 있고, 직접 다운로드(GitHub)·Homebrew 버전에서 ‘업데이트 확인’을 직접 선택하면 GitHub에서 새 버전을 확인해요.",
         },
         {
+          id: "faq-ide",
           q: "Tilde로 IDE를 대체할 수 있나요?",
           a: "아니요, 그런 용도로 만든 앱이 아니에요. Tilde에는 터미널, Git, 플러그인, 프로젝트 탐색기, AI 기능이 없어요. 프로젝트 전체를 다루는 작업이 아니라, 파일 하나를 빠르게 읽거나 가볍게 고칠 때 쓰는 도구예요.",
         },
@@ -478,8 +507,8 @@ export const content: Record<Lang, Content> = {
           body: "Macの書類ベースアプリの作法どおりに作っています。「このアプリケーションで開く」、自動保存、バージョン、最近使った項目、ウインドウタブ。すべてmacOS標準のままで、車輪の再発明はしていません。",
         },
         {
-          title: "速く、そして静かに",
-          body: "起動は速く、待機中のCPU使用率は実質ゼロ。バックグラウンド処理も、インデックス作成も、ポーリングも一切ありません。",
+          title: "軽やかで、静かに",
+          body: "一度にひとつのファイルに向き合うために作られています。ワークスペースのインデックス作成や同期サービス、自動アップデートのポーリングはありません。",
         },
       ],
       also:
@@ -514,34 +543,42 @@ export const content: Record<Lang, Content> = {
       heading: "よくある質問。",
       items: [
         {
+          id: "faq-what-is-tilde",
           q: "Tildeとは何ですか？",
           a: "Tildeは、macOS用の無料でオープンソースのテキストエディタです。プレーンテキストやMarkdownのファイルをひとつ開いて読み、一行直して閉じるために作られています。プロジェクトも、プラグインも、サイドバーもありません。",
         },
         {
+          id: "faq-free",
           q: "Tildeは無料ですか？",
           a: "はい。TildeはMIT Licenseのもとで公開されている無料のオープンソースソフトウェアで、ソースコードはGitHubで公開しています。",
         },
         {
+          id: "faq-macos-versions",
           q: "どのバージョンのmacOSで使えますか？",
           a: "macOS 14以降で動作します。Readerモードで書類を翻訳する機能には、macOS 15以降が必要です。",
         },
         {
+          id: "faq-install",
           q: "Tildeはどうやってインストールしますか？",
           a: "方法は3つあります。GitHubから.dmgをダウンロードするか、Homebrewで brew install heyeuca/tap/tilde を実行するか、Mac App Storeから入手できます。",
         },
         {
+          id: "faq-supported-files",
           q: "どんなファイルを開けますか？",
           a: ".txtと.mdが基本です。そのほか、.json、.yaml、.toml、.xml、.csv、.log、.envなど、ほとんどのUTFテキストファイルや、Dockerfileのように拡張子のないファイルも開けます。どれもプレーンテキストのまま開きます。",
         },
         {
+          id: "faq-markdown-preview",
           q: "Markdownのプレビューはできますか？",
           a: "はい、2つの方法があります。エディタでは、記法の記号を残したまま、見出しや太字にスタイルをつけます。Readerモード（⌘⇧R）では、表やハイライトされたコードブロックも含めて、書類全体を読み取り専用で表示します。",
         },
         {
+          id: "faq-privacy-network",
           q: "Tildeはデータを収集したり、インターネットに接続したりしますか？",
-          a: "いいえ。Tildeにはアカウントも、利用状況の収集も、クラウドストレージもなく、すべての書類はMacの中だけで処理されます。ネットワーク通信はアップデートの確認だけで、GitHub版・Homebrew版で「アップデートを確認」を自分で選んだときにのみ行われます。",
+          a: "Tildeにはアカウントも、利用状況の収集も、クラウドストレージもなく、書類の処理はお使いのMac上でローカルに行われます。ただし、ユーザーの操作をきっかけに通信やダウンロードが発生する場合はあります。例えば、Readerモードで書類の翻訳を選ぶとmacOS標準のApple翻訳が使われ、macOSによる言語モデルのダウンロードが必要になる場合があります。また、直接ダウンロード版（GitHub）やHomebrew版で「アップデートを確認」を自分で選んだときに、GitHubで新しいリリースを確認します。",
         },
         {
+          id: "faq-ide",
           q: "TildeはIDEの代わりになりますか？",
           a: "いいえ、そのためのアプリではありません。Tildeには、ターミナルも、Gitも、プラグインも、プロジェクトエクスプローラも、AI機能もありません。プロジェクト全体を扱うためではなく、ひとつのファイルをさっと読んだり、少しだけ直したりするための道具です。",
         },
@@ -635,8 +672,8 @@ export const content: Record<Lang, Content> = {
           body: "遵循 Mac 文稿型应用的规范：打开方式、自动存储、版本、最近使用的文稿、窗口标签页，全部沿用系统标准，不重复造轮子。",
         },
         {
-          title: "又快，又安静",
-          body: "启动飞快，闲置时 CPU 占用几乎为零。没有后台任务，没有索引，没有轮询。",
+          title: "专注，且安静",
+          body: "专为一次专注处理单个文件而设计，没有工作区索引、同步服务，也没有自动更新轮询。",
         },
       ],
       also:
@@ -666,34 +703,42 @@ export const content: Record<Lang, Content> = {
       heading: "常见问题。",
       items: [
         {
+          id: "faq-what-is-tilde",
           q: "Tilde 是什么？",
           a: "Tilde 是一款免费开源的 macOS 文本编辑器，专为打开单个纯文本或 Markdown 文件、读一读、改一行、然后关掉而设计。没有项目，没有插件，没有边栏。",
         },
         {
+          id: "faq-free",
           q: "Tilde 是免费的吗？",
           a: "是的。Tilde 是以 MIT License 发布的免费开源软件，源代码公开在 GitHub 上。",
         },
         {
+          id: "faq-macos-versions",
           q: "Tilde 支持哪些 macOS 版本？",
           a: "Tilde 可在 macOS 14 或更高版本上运行。在阅读模式中翻译文稿需要 macOS 15 或更高版本。",
         },
         {
+          id: "faq-install",
           q: "如何安装 Tilde？",
           a: "有三种方式：从 GitHub 下载 .dmg，用 Homebrew 运行 brew install heyeuca/tap/tilde，或者从 Mac App Store 获取。",
         },
         {
+          id: "faq-supported-files",
           q: "Tilde 能打开哪些文件？",
           a: "以 .txt 和 .md 为主，也能打开 .json、.yaml、.toml、.xml、.csv、.log、.env 等大多数 UTF 文本文件，以及 Dockerfile 这类没有扩展名的文件。一律以纯文本打开。",
         },
         {
+          id: "faq-markdown-preview",
           q: "Tilde 能预览 Markdown 吗？",
           a: "可以，有两种方式。在编辑器中，标题和粗体会带上样式，语法标记仍然可见。阅读模式（⌘⇧R）会把整篇文稿连同表格和高亮代码块渲染为只读视图。",
         },
         {
+          id: "faq-privacy-network",
           q: "Tilde 会收集数据或联网吗？",
-          a: "不会。Tilde 没有账户，不收集使用数据，也没有云端存储，每一份文稿都只在你的 Mac 上处理。唯一的网络请求是检查更新，而且只有在 GitHub 或 Homebrew 版本中由你主动选择“检查更新”时才会发出。",
+          a: "Tilde 没有账户，不收集使用数据，也没有云端存储，文稿处理都在你的 Mac 上本地完成。不过，由你主动触发的操作仍可能涉及下载或联网，例如在阅读模式中选择翻译文稿时会调用 macOS 内置的 Apple 翻译，可能需要由 macOS 下载语言模型；在直接下载（GitHub）或 Homebrew 版本中，当你主动选择“检查更新”时，会从 GitHub 检查新版本。",
         },
         {
+          id: "faq-ide",
           q: "Tilde 能替代 IDE 吗？",
           a: "不能，它也不是为此而做的。Tilde 没有终端、Git、插件、项目浏览器和 AI 功能。它适合快速阅读或稍微修改单个文件，而不是处理整个项目。",
         },
