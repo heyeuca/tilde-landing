@@ -62,11 +62,13 @@ export default function Landing({ lang }: { lang: Lang }) {
           />
         </section>
 
-        <section className="showcase">
+        <section id="showcase" className="showcase">
           <ShowcaseTabs
             items={t.showcase.items}
+            liveDemos={t.liveDemos}
             ariaLabel={t.showcase.ariaLabel}
             defaultId={t.showcase.defaultId}
+            tabsPosition="top"
           />
         </section>
 

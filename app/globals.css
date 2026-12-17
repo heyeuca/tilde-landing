@@ -13,6 +13,29 @@
   --button-hover: #000000;
   --button-secondary-hover: rgba(26, 26, 26, 0.04);
 
+  --demo-bg: #ffffff;
+  --demo-fg: #1d1d1f;
+  --demo-filename: #4d4d4d;
+  --demo-fg-secondary: #636366;
+  --demo-syntax: rgba(29, 29, 31, 0.3);
+  --demo-glass-bg: rgba(255, 255, 255, 0.94);
+  --demo-glass-solid: #ffffff;
+  --demo-glass-hover: rgba(29, 29, 31, 0.05);
+  --demo-glass-active: rgba(29, 29, 31, 0.085);
+  --demo-glass-divider: rgba(29, 29, 31, 0.1);
+  --demo-glass-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.065),
+    0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.075);
+  --demo-light-ring: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+  --demo-code-bg: #f6f6f7;
+  --demo-code-ring: rgba(0, 0, 0, 0.045);
+  --demo-tok-kw: #8b3a8f;
+  --demo-tok-fn: #1d1d1f;
+  --demo-tok-str: #23743b;
+  --demo-quote-bar: rgba(29, 29, 31, 0.2);
+  --demo-mark-lit: rgba(255, 204, 0, 0.4);
+  --demo-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.07), 0 20px 44px rgba(0, 0, 0, 0.14);
+
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI",
     "Helvetica Neue", Arial, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
@@ -30,6 +53,29 @@
       drop-shadow(0 20px 44px rgba(0, 0, 0, 0.5));
     --button-hover: #ffffff;
     --button-secondary-hover: rgba(235, 235, 233, 0.06);
+
+    --demo-bg: #1e1e1e;
+    --demo-fg: #f2f2f0;
+    --demo-filename: #e8e8e8;
+    --demo-fg-secondary: #a1a1a6;
+    --demo-syntax: rgba(242, 242, 240, 0.32);
+    --demo-glass-bg: rgba(48, 48, 50, 0.78);
+    --demo-glass-solid: #323234;
+    --demo-glass-hover: rgba(255, 255, 255, 0.07);
+    --demo-glass-active: rgba(255, 255, 255, 0.14);
+    --demo-glass-divider: rgba(255, 255, 255, 0.12);
+    --demo-glass-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.18),
+      0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 2px 8px rgba(0, 0, 0, 0.35);
+    --demo-light-ring: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+    --demo-code-bg: #272729;
+    --demo-code-ring: rgba(255, 255, 255, 0.06);
+    --demo-tok-kw: #d18ee2;
+    --demo-tok-fn: #f2f2f0;
+    --demo-tok-str: #78c88c;
+    --demo-quote-bar: rgba(255, 255, 255, 0.24);
+    --demo-mark-lit: rgba(255, 214, 10, 0.38);
+    --demo-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16),
+      0 1px 2px rgba(0, 0, 0, 0.5), 0 20px 44px rgba(0, 0, 0, 0.5);
   }
 }
 
@@ -277,16 +323,16 @@ a {
   background: var(--button-secondary-hover);
 }
 
-/* ---- Product screenshot ---- */
+/* ---- Unified product showcase (screenshots + live web demos) ---- */
 
 .showcase {
   max-width: 46rem;
-  margin: 5rem auto 0;
+  margin: 4.5rem auto 0;
   padding: 0 1.5rem;
 }
 
-/* All captures share one grid cell; the active one fades in over the
-   others. */
+/* All captures and live demos share one grid cell; the active one fades in
+   over the others while inactive panels ignore pointer events. */
 .showcase-stack {
   display: grid;
 }
@@ -294,11 +340,21 @@ a {
 .showcase-frame {
   grid-area: 1 / 1;
   opacity: 0;
-  transition: opacity 280ms ease-out;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 150ms ease-out, visibility 0s linear 150ms;
 }
 
 .showcase-frame[data-active] {
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 1;
+  transition: opacity 150ms ease-out;
+}
+
+.showcase-frame-demo {
+  display: flex;
 }
 
 /* Real app-window captures (transparent rounded corners baked in), so the
@@ -310,13 +366,401 @@ a {
   filter: var(--shot-shadow);
 }
 
-/* On phones the whole window would shrink to an unreadable thumbnail, so
-   let the capture keep a legible width and scroll sideways instead. */
+/* Live interactive web demos match the exact 10:7 proportions, macOS Tahoe
+   window curvature (3.375% of width = 54px/1600px), traffic-light geometry,
+   and quiet native chrome of the real captures in sibling tabs. */
+.demo-window {
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 10 / 7;
+  display: flex;
+  flex-direction: column;
+  background: var(--demo-bg);
+  color: var(--demo-fg);
+  border-radius: clamp(16px, 3.375cqw, 24px);
+  box-shadow: var(--demo-shadow);
+  overflow: hidden;
+  text-align: left;
+}
+
+.demo-titlebar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: clamp(2.15rem, 5cqw, 2.4rem);
+  padding: 0.15rem clamp(0.55rem, 1.2cqw, 0.7rem) 0
+    clamp(0.625rem, 1.5cqw, 0.75rem);
+}
+
+.demo-titlebar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(0.9rem, 2.75cqw, 1.25rem);
+  min-width: 0;
+}
+
+.demo-lights {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(0.42rem, 1.125cqw, 0.5rem);
+  flex: none;
+}
+
+.demo-light {
+  width: clamp(0.6875rem, 1.75cqw, 0.75rem);
+  height: clamp(0.6875rem, 1.75cqw, 0.75rem);
+  border-radius: 50%;
+  display: block;
+  box-shadow: var(--demo-light-ring);
+}
+
+.demo-light-close {
+  background: #ff5f57;
+}
+
+.demo-light-min {
+  background: #febc2e;
+}
+
+.demo-light-max {
+  background: #28c840;
+}
+
+.demo-filename {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--demo-filename);
+  letter-spacing: -0.008em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.demo-titlebar-right {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.demo-icon {
+  display: block;
+  flex: none;
+}
+
+/* Single floating macOS Tahoe Liquid Glass toolbar button (Edit Highlighting) */
+.demo-glass-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  height: 1.75rem;
+  padding: 0 0.68rem 0 0.58rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  color: var(--demo-filename);
+  background: var(--demo-glass-bg);
+  border: none;
+  border-radius: 999px;
+  box-shadow: var(--demo-glass-shadow);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 150ms ease-out, background-color 150ms ease-out,
+    transform 150ms ease-out;
+}
+
+.demo-glass-btn:hover {
+  color: var(--demo-fg);
+  background: var(--demo-glass-bg);
+}
+
+.demo-glass-btn:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+/* Joined macOS Tahoe Liquid Glass toolbar capsule (Translation + Reader) */
+.demo-glass-capsule {
+  display: inline-flex;
+  align-items: center;
+  height: 1.8125rem;
+  padding: 0.15rem;
+  border-radius: 999px;
+  background: var(--demo-glass-bg);
+  box-shadow: var(--demo-glass-shadow);
+}
+
+.demo-translate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  height: 100%;
+  padding: 0 0.56rem 0 0.48rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  color: var(--demo-filename);
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms ease-out, color 160ms ease-out,
+    transform 150ms ease-out;
+}
+
+.demo-translate-btn:hover {
+  color: var(--demo-fg);
+  background: var(--demo-glass-hover);
+}
+
+.demo-translate-btn[aria-pressed="true"] {
+  color: var(--demo-fg);
+  background: var(--demo-glass-active);
+}
+
+.demo-translate-btn:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.demo-translate-label {
+  white-space: nowrap;
+}
+
+/* Cross-fade icon layers between outline (original) and filled (translated) */
+.demo-icon-swap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.demo-icon-layer {
+  grid-area: 1 / 1;
+  transition: opacity 220ms cubic-bezier(0.2, 0, 0, 1),
+    transform 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.demo-icon-swap[data-active="false"] .demo-icon-outline {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.demo-icon-swap[data-active="false"] .demo-icon-filled {
+  opacity: 0;
+  transform: scale(0.84);
+}
+
+.demo-icon-swap[data-active="true"] .demo-icon-outline {
+  opacity: 0;
+  transform: scale(0.84);
+}
+
+.demo-icon-swap[data-active="true"] .demo-icon-filled {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.demo-glass-divider {
+  width: 1px;
+  height: 0.875rem;
+  margin: 0 0.14rem;
+  background: var(--demo-glass-divider);
+  flex: none;
+}
+
+.demo-reader-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 100%;
+  color: var(--demo-filename);
+}
+
+.demo-body {
+  flex: 1;
+  padding: clamp(0.95rem, 2.5cqw, 1.35rem) clamp(1.4rem, 4.125cqw, 2rem)
+    clamp(1.25rem, 3cqw, 1.75rem);
+  font-size: 0.875rem;
+  line-height: 1.64;
+  overflow: hidden;
+}
+
+/* Edit Highlighting — authentic Tilde editor styling */
+.demo-md-syntax {
+  color: var(--demo-syntax);
+  font-weight: 500;
+}
+
+.demo-md-bullet {
+  color: var(--demo-fg);
+  font-weight: 500;
+}
+
+.demo-md-h1 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.022em;
+  margin-bottom: 0.95rem;
+}
+
+.demo-md-p {
+  margin-bottom: 1.3rem;
+  text-wrap: pretty;
+}
+
+.demo-md-h2 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  margin-bottom: 0.72rem;
+}
+
+.demo-md-list {
+  list-style: none;
+  margin-bottom: 1.35rem;
+}
+
+.demo-md-list li {
+  margin: 0.38rem 0;
+}
+
+.demo-md-code-wrap {
+  white-space: nowrap;
+}
+
+.demo-md-quote {
+  color: var(--demo-fg-secondary);
+  text-wrap: pretty;
+}
+
+.demo-inline-code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--demo-code-bg);
+  border-radius: 4px;
+  padding: 0.08em 0.34em;
+}
+
+.demo-editor .demo-inline-code {
+  padding: 0.05em 0.2em;
+  margin: 0 0.03em;
+}
+
+.demo-mark {
+  color: inherit;
+  background-color: transparent;
+  border-radius: 3px;
+  padding: 0.04em 0.14em;
+  margin: 0 -0.14em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color 1600ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: 0ms;
+}
+
+.demo-mark[data-lit="true"] {
+  background-color: var(--demo-mark-lit);
+  transition: background-color 160ms cubic-bezier(0.2, 0, 0, 1);
+  transition-delay: var(--mark-delay, 0ms);
+}
+
+/* Translation — authentic Tilde Reader styling & reversible prose glide */
+.demo-prose-swap {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 220ms cubic-bezier(0.2, 0, 0, 1),
+    transform 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.demo-prose-swap[data-state="swapping"] {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 130ms ease-out, transform 130ms ease-out;
+}
+
+.demo-reader-h1 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.022em;
+  margin-bottom: 0.72rem;
+}
+
+.demo-reader-p {
+  margin-bottom: 1.05rem;
+  text-wrap: pretty;
+}
+
+.demo-reader-h2 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  margin-bottom: 0.65rem;
+}
+
+.demo-reader-quote {
+  margin: 0 0 0.9rem;
+  padding: 0.12rem 0 0.12rem 0.9rem;
+  border-left: 3px solid var(--demo-quote-bar);
+  color: var(--demo-fg-secondary);
+}
+
+.demo-reader-list {
+  margin: 0 0 1rem 1.15rem;
+}
+
+.demo-reader-list li {
+  margin: 0.34rem 0;
+}
+
+.demo-code-block {
+  margin: 0 0 0.85rem;
+  padding: 0.68rem 0.95rem;
+  border-radius: 9px;
+  background: var(--demo-code-bg);
+  box-shadow: inset 0 0 0 0.5px var(--demo-code-ring);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  overflow-x: auto;
+}
+
+.demo-tok-kw {
+  color: var(--demo-tok-kw);
+}
+
+.demo-tok-fn {
+  color: var(--demo-tok-fn);
+}
+
+.demo-tok-str {
+  color: var(--demo-tok-str);
+}
+
+.demo-reader-footer {
+  font-size: 0.8125rem;
+  color: var(--demo-fg-secondary);
+}
+
+/* On phones, static window screenshots stay legible with horizontal scroll,
+   while live HTML demos adapt directly to the viewport with no overflow. */
 @media (max-width: 640px) {
   .showcase-viewport {
     overflow-x: auto;
     margin: 0 -1.5rem;
-    padding: 0 1.5rem 2.75rem;
+    padding: 0 1.5rem 2.25rem;
     scrollbar-width: none;
   }
 
@@ -327,6 +771,74 @@ a {
   .showcase-shot {
     min-width: 40rem;
   }
+
+  .showcase-viewport[data-active-kind="demo"] {
+    overflow-x: visible;
+    margin: 0;
+    padding: 0 0 1.25rem;
+  }
+
+  .showcase-stack[data-active-kind="demo"] .showcase-frame:not([data-active]) {
+    display: none;
+  }
+
+  .demo-window {
+    aspect-ratio: auto;
+    border-radius: 18px;
+  }
+
+  .demo-titlebar {
+    height: 2.85rem;
+    padding: 0 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .demo-titlebar-left {
+    gap: 0.65rem;
+  }
+
+  .demo-lights {
+    gap: 0.38rem;
+  }
+
+  .demo-light {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+
+  .demo-glass-btn {
+    height: 1.9rem;
+    padding: 0 0.65rem 0 0.55rem;
+  }
+
+  .demo-glass-capsule {
+    height: 1.95rem;
+  }
+
+  .demo-body {
+    padding: 0.8rem 1.2rem 1.35rem;
+    font-size: 0.875rem;
+    line-height: 1.62;
+  }
+
+  .demo-md-h1,
+  .demo-reader-h1 {
+    font-size: 1.25rem;
+  }
+
+  .demo-md-h2,
+  .demo-reader-h2 {
+    font-size: 1rem;
+  }
+
+  .showcase-tabs {
+    gap: 0.2rem 0.1rem;
+  }
+
+  .showcase-tab {
+    font-size: 0.8125rem;
+    padding: 0.34rem 0.56rem;
+  }
 }
 
 .showcase-tabs {
@@ -334,8 +846,40 @@ a {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.25rem 0.25rem;
+  gap: 0.25rem 0.125rem;
   margin-top: 1.75rem;
+}
+
+.showcase-tabs[data-position="top"] {
+  margin: 0 0 1.5rem;
+}
+
+.showcase-caption-stack {
+  display: grid;
+  max-width: 38rem;
+  margin: 1.35rem auto 0;
+  text-align: center;
+}
+
+.showcase-caption {
+  grid-area: 1 / 1;
+  font-size: 0.9375rem;
+  color: var(--fg-secondary);
+  text-wrap: pretty;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 150ms ease-out;
+}
+
+.showcase-caption[data-active] {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (max-width: 640px) {
+  .showcase-caption-stack {
+    margin-top: 0;
+  }
 }
 
 /* The single selection pill that slides between tabs. */
@@ -356,15 +900,16 @@ a {
 .showcase-tab {
   position: relative;
   font-family: inherit;
-  font-size: 0.875rem;
+  font-size: 0.84375rem;
   font-weight: 500;
   letter-spacing: -0.005em;
   color: var(--fg-secondary);
   background: none;
   border: none;
-  padding: 0.4rem 0.85rem;
+  padding: 0.38rem 0.65rem;
   border-radius: 100px;
   cursor: pointer;
+  white-space: nowrap;
   transition: color 120ms ease, background 120ms ease;
 }
 
@@ -378,8 +923,25 @@ a {
 
 @media (prefers-reduced-motion: reduce) {
   .showcase-frame,
-  .showcase-tab-indicator[data-settled] {
+  .showcase-caption,
+  .showcase-tab-indicator[data-settled],
+  .demo-mark,
+  .demo-mark[data-lit="true"],
+  .demo-prose-swap,
+  .demo-icon-layer,
+  .demo-glass-btn,
+  .demo-translate-btn {
     transition: none;
+    transition-delay: 0ms;
+  }
+
+  .demo-prose-swap[data-state="swapping"] {
+    transform: none;
+  }
+
+  .demo-glass-btn:not(:disabled):active,
+  .demo-translate-btn:not(:disabled):active {
+    transform: none;
   }
 }
 

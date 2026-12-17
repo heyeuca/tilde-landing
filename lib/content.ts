@@ -32,6 +32,96 @@ export const FAQ_IDS = [
 
 export type FaqId = (typeof FAQ_IDS)[number];
 
+// Config-driven live interactive showcase demos shared across all locales.
+// Adding a new live demo tab (such as Mermaid rendering) only requires adding
+// its id here, providing localized copy in `content[lang].liveDemos`, adding
+// a `{ kind: "demo" }` entry in `content[lang].showcase.items`, and
+// registering its renderer in `components/LiveShowcaseDemo.tsx`.
+export const LIVE_DEMO_IDS = ["edit-highlight", "translate"] as const;
+
+export type LiveDemoId = (typeof LIVE_DEMO_IDS)[number];
+
+export interface EditDiff {
+  before: string;
+  after: string;
+}
+
+export interface EditHighlightDemoContent {
+  filename: string;
+  regionLabel: string;
+  statusIdle: string;
+  statusLit: string;
+  replayLabel: string;
+  reducedOriginalLabel: string;
+  reducedApplyLabel: string;
+  heading: string;
+  introBeforeBold: string;
+  introBold: EditDiff;
+  introMiddle: string;
+  introBuild: EditDiff;
+  introAfterBuild: string;
+  introCheck: EditDiff;
+  introEnd: string;
+  subheading: string;
+  bullets: [
+    string,
+    string,
+    { prefix: string; diff: EditDiff; suffix: string },
+    { prefix: string; code: string; middle: string; diff: EditDiff; suffix: string },
+  ];
+  quotePrefix: string;
+  quoteDiff: EditDiff;
+  quoteSuffix: string;
+}
+
+export interface TranslateDocVariant {
+  lang: Lang;
+  title: string;
+  introBefore: string;
+  introBold: string;
+  introAfter: string;
+  subheading: string;
+  quote: string;
+  bullet1Bold: string;
+  bullet1Text: string;
+  bullet2Bold: string;
+  bullet2BeforeCode: string;
+  bullet2Code: string;
+  bullet2AfterCode: string;
+  footer: string;
+}
+
+export interface TranslateDemoContent {
+  filename: string;
+  regionLabel: string;
+  translateLabel: string;
+  originalLabel: string;
+  readerTitle: string;
+  statusOriginal: string;
+  statusTranslated: string;
+  codeBlock: string;
+  original: TranslateDocVariant;
+  translated: TranslateDocVariant;
+}
+
+export type ShowcaseItemConfig =
+  | {
+      kind: "image";
+      /** Matches public/app-<id>-{light,dark}.png unless lightSrc/darkSrc are provided */
+      id: string;
+      label: string;
+      alt: string;
+      caption: string;
+      lightSrc?: string;
+      darkSrc?: string;
+    }
+  | {
+      kind: "demo";
+      id: LiveDemoId;
+      label: string;
+      caption: string;
+    };
+
 // Home path for each locale (trailingSlash-consistent).
 export const LANG_HOME: Record<Lang, string> = {
   en: "/",
@@ -61,7 +151,11 @@ export interface Content {
   showcase: {
     ariaLabel: string;
     defaultId: string;
-    items: { id: string; label: string; alt: string }[];
+    items: ShowcaseItemConfig[];
+  };
+  liveDemos: {
+    "edit-highlight": EditHighlightDemoContent;
+    translate: TranslateDemoContent;
   };
   features: {
     heading: string;
@@ -122,35 +216,151 @@ export const content: Record<Lang, Content> = {
       copied: "Copied",
     },
     showcase: {
-      ariaLabel: "Tilde screenshots",
+      ariaLabel: "Tilde showcase",
       defaultId: "reader-en",
       items: [
         {
+          kind: "image",
           id: "md-en",
           label: "Markdown",
+          caption:
+            "Headings, bold text, quotes, and tables styled lightly while every Markdown marker stays visible.",
           alt: "A Markdown note in Tilde's editor — headings, blockquote, link, list, divider, pipe table and code fence, with every marker visible but dimmed",
         },
         {
+          kind: "image",
           id: "reader-en",
           label: "Reader",
+          caption:
+            "Press ⌘⇧R to read the same document rendered cleanly, with tables and highlighted code blocks.",
           alt: "The same note in Reader mode, rendered read-only: quote bar, live link, divider, real table and code block — one keystroke from the editor",
         },
         {
+          kind: "demo",
+          id: "edit-highlight",
+          label: "Edit Highlighting",
+          caption:
+            "Interactive web demo — when another app updates an open file, Tilde reloads it and highlights the changed words before fading out.",
+        },
+        {
+          kind: "demo",
+          id: "translate",
+          label: "Translation",
+          caption:
+            "Interactive web demo — toggle on-device Apple Translation (macOS 15+) right from Reader’s title bar, keeping code and formatting intact.",
+        },
+        {
+          kind: "image",
           id: "yaml",
           label: "Config files",
+          caption:
+            "In .yaml, .json, and .toml, keys get a quiet tint while everything else stays plain SF Mono.",
           alt: "config.yaml open in Tilde: keys are gently tinted, everything else stays plain, in SF Mono",
         },
         {
+          kind: "image",
           id: "txt-en",
           label: "Plain text",
+          caption:
+            "Open any plain-text file in SF Mono across the full window width — nothing in the way.",
           alt: "Emily Dickinson's poem Hope is the thing with feathers, open as plain text in Tilde — SF Mono, full window width",
         },
         {
+          kind: "image",
           id: "cjk",
           label: "Any language",
+          caption:
+            "Mix scripts freely in one window — any UTF text renders naturally as written.",
           alt: "A note mixing Japanese, Korean, and Chinese verse in one Tilde window — any Unicode text renders naturally",
         },
       ],
+    },
+    liveDemos: {
+      "edit-highlight": {
+        filename: "plan.md",
+        regionLabel: "Interactive demo of external edit highlighting in Tilde",
+        statusIdle: "Original document",
+        statusLit: "External edit applied and highlighted",
+        replayLabel: "Replay edit",
+        reducedOriginalLabel: "Show original",
+        reducedApplyLabel: "Apply edit",
+        heading: "Release checklist",
+        introBeforeBold: "Ship ",
+        introBold: { before: "v1.7", after: "v1.7.0" },
+        introMiddle: " once the ",
+        introBuild: { before: "local", after: "universal" },
+        introAfterBuild: " build passes ",
+        introCheck: { before: "checks", after: "notarization" },
+        introEnd: " and the cask updates.",
+        subheading: "Before tagging",
+        bullets: [
+          "Verify reloads in both editor and Reader mode",
+          "Keep unsaved edits untouched when another app writes",
+          {
+            prefix: "Confirm ",
+            diff: {
+              before: "highlights fade cleanly",
+              after: "word highlights fade in 3s",
+            },
+            suffix: "",
+          },
+          {
+            prefix: "Check ",
+            code: "smoke.sh",
+            middle: " on ",
+            diff: { before: "macOS 15", after: "macOS 26" },
+            suffix: "",
+          },
+        ],
+        quotePrefix: "Open files follow external writes ",
+        quoteDiff: {
+          before: "quietly",
+          after: "word by word",
+        },
+        quoteSuffix: ".",
+      },
+      translate: {
+        filename: "README.ja.md",
+        regionLabel: "Interactive demo of on-device Translation in Tilde Reader mode",
+        translateLabel: "Translate",
+        originalLabel: "Original",
+        readerTitle: "Reader mode",
+        statusOriginal: "Original · JA",
+        statusTranslated: "Translated · EN",
+        codeBlock: "brew install heyeuca/tap/tilde",
+        original: {
+          lang: "ja",
+          title: "Tilde — 静かなテキストエディタ",
+          introBefore: "ファイルを開く、読む、一行だけ直して閉じる。",
+          introBold: "Tilde",
+          introAfter: "はプロジェクトもサイドバーもない、macOS向けの小さなMarkdownエディタです。",
+          subheading: "オンデバイス翻訳",
+          quote: "「器を役立てているのは内側のうつろだ。」— 老子『道徳経』",
+          bullet1Bold: "その場で翻訳",
+          bullet1Text: " — タイトルバーからAppleのオンデバイス翻訳を呼び出せます",
+          bullet2Bold: "書式はそのまま",
+          bullet2BeforeCode: " — ",
+          bullet2Code: "notes.md",
+          bullet2AfterCode: " のようなインラインコードや太字も崩れません",
+          footer: "すべての処理はMacの中だけで完結します。",
+        },
+        translated: {
+          lang: "en",
+          title: "Tilde — A quiet text editor",
+          introBefore: "Open a file, read it, change a line, and close it. ",
+          introBold: "Tilde",
+          introAfter: " is a small Markdown editor for macOS with no projects or sidebars.",
+          subheading: "On-device translation",
+          quote: "“It is the hollow inside that makes a vessel useful.” — Laozi, Tao Te Ching",
+          bullet1Bold: "Translate in place",
+          bullet1Text: " — call Apple’s on-device translation right from the title bar",
+          bullet2Bold: "Keep formatting intact",
+          bullet2BeforeCode: " — inline code like ",
+          bullet2Code: "notes.md",
+          bullet2AfterCode: " and bold text stay untouched",
+          footer: "Everything stays local on your Mac.",
+        },
+      },
     },
     features: {
       heading: "Nothing more than you need.",
@@ -287,35 +497,151 @@ export const content: Record<Lang, Content> = {
       copied: "복사됨",
     },
     showcase: {
-      ariaLabel: "Tilde 스크린샷",
+      ariaLabel: "Tilde 미리보기",
       defaultId: "reader-ko",
       items: [
         {
+          kind: "image",
           id: "md-ko",
           label: "Markdown",
+          caption:
+            "제목·굵은 글씨·인용문·표에 가볍게 스타일을 입히면서도 Markdown 기호는 흐리게 그대로 남겨 둬요.",
           alt: "Tilde 에디터로 연 Markdown 메모. 제목, 인용문, 링크, 목록, 구분선, 표, 코드 블록까지 모든 기호가 흐리게 그대로 보여요",
         },
         {
+          kind: "image",
           id: "reader-ko",
           label: "Reader",
+          caption:
+            "⌘⇧R 한 번으로 같은 문서를 표와 코드 블록까지 읽기 전용으로 깔끔하게 펼쳐 봐요.",
           alt: "같은 메모를 Reader 모드로 본 모습. 인용 막대, 링크, 구분선, 표와 코드 블록이 읽기 전용으로 렌더링되고, 에디터에서 단축키 하나로 전환돼요",
         },
         {
+          kind: "demo",
+          id: "edit-highlight",
+          label: "변경 하이라이트",
+          caption:
+            "인터랙티브 웹 데모 — 다른 앱이 열어 둔 파일을 수정하면 Tilde가 다시 불러와 바뀐 단어만 잠시 노랗게 표시해요.",
+        },
+        {
+          kind: "demo",
+          id: "translate",
+          label: "번역",
+          caption:
+            "인터랙티브 웹 데모 — Reader 제목 막대에서 바로 macOS 온디바이스 Apple 번역(macOS 15+)을 켜고 끌 수 있어요. 코드와 서식은 그대로 유지돼요.",
+        },
+        {
+          kind: "image",
           id: "yaml",
           label: "설정 파일",
+          caption:
+            ".yaml·.json·.toml에서는 키에만 살짝 색을 넣고 나머지는 SF Mono 그대로 둬요.",
           alt: "Tilde에서 연 config.yaml. 키에만 살짝 색이 들어가고 나머지는 SF Mono 글꼴 그대로예요",
         },
         {
+          kind: "image",
           id: "txt-ko",
           label: "일반 텍스트",
+          caption:
+            "어떤 일반 텍스트 파일이든 SF Mono 글꼴로 창 가득 담백하게 읽고 고쳐요.",
           alt: "윤동주의 시 「서시」를 일반 텍스트로 연 Tilde 창",
         },
         {
+          kind: "image",
           id: "cjk",
           label: "모든 언어",
+          caption:
+            "여러 언어의 문자가 섞여 있어도 한 창 안에서 어떤 UTF 텍스트든 자연스럽게 열려요.",
           alt: "일본어·한국어·중국어 시가 한 창에 담긴 메모. 어떤 유니코드 텍스트든 자연스럽게 열려요",
         },
       ],
+    },
+    liveDemos: {
+      "edit-highlight": {
+        filename: "계획.md",
+        regionLabel: "Tilde 외부 변경 하이라이트 인터랙티브 데모",
+        statusIdle: "원본 문서",
+        statusLit: "외부 변경이 반영되어 강조됨",
+        replayLabel: "변경 다시 보기",
+        reducedOriginalLabel: "원본 보기",
+        reducedApplyLabel: "변경 적용",
+        heading: "릴리스 체크리스트",
+        introBeforeBold: "",
+        introBold: { before: "v1.7", after: "v1.7.0" },
+        introMiddle: " 배포 전에 ",
+        introBuild: { before: "로컬", after: "유니버설" },
+        introAfterBuild: " 빌드가 ",
+        introCheck: { before: "검증", after: "공증" },
+        introEnd: "을 통과하고 cask가 갱신되는지 확인해요.",
+        subheading: "태그 전 확인",
+        bullets: [
+          "에디터와 Reader 모드 모두에서 자동 새로고침 확인",
+          "저장하지 않은 수정본은 다른 앱이 덮어써도 그대로 유지",
+          {
+            prefix: "",
+            diff: {
+              before: "강조가 자연스럽게 사라지는지",
+              after: "단어 강조가 3초 뒤 사라지는지",
+            },
+            suffix: " 확인",
+          },
+          {
+            prefix: "",
+            code: "smoke.sh",
+            middle: "를 ",
+            diff: { before: "macOS 15", after: "macOS 26" },
+            suffix: "에서 실행",
+          },
+        ],
+        quotePrefix: "다른 앱이 열어 둔 파일을 바꾸면 ",
+        quoteDiff: {
+          before: "조용히",
+          after: "단어 단위로",
+        },
+        quoteSuffix: " 표시해요.",
+      },
+      translate: {
+        filename: "README.md",
+        regionLabel: "Tilde Reader 모드 온디바이스 번역 인터랙티브 데모",
+        translateLabel: "번역",
+        originalLabel: "원문",
+        readerTitle: "Reader 모드",
+        statusOriginal: "원문 · EN",
+        statusTranslated: "번역됨 · KO",
+        codeBlock: "brew install heyeuca/tap/tilde",
+        original: {
+          lang: "en",
+          title: "Tilde — A quiet text editor",
+          introBefore: "Open a file, read it, change a line, and close it. ",
+          introBold: "Tilde",
+          introAfter: " is a small Markdown editor for macOS with no projects or sidebars.",
+          subheading: "On-device translation",
+          quote: "“It is the hollow inside that makes a vessel useful.” — Laozi, Tao Te Ching",
+          bullet1Bold: "Translate in place",
+          bullet1Text: " — call Apple’s on-device translation right from the title bar",
+          bullet2Bold: "Keep formatting intact",
+          bullet2BeforeCode: " — inline code like ",
+          bullet2Code: "notes.md",
+          bullet2AfterCode: " and bold text stay untouched",
+          footer: "Everything stays local on your Mac.",
+        },
+        translated: {
+          lang: "ko",
+          title: "Tilde — 조용한 텍스트 에디터",
+          introBefore: "파일을 열어 읽고, 한 줄 고친 뒤 닫아요. ",
+          introBold: "Tilde",
+          introAfter: "는 프로젝트도 사이드바도 없는 macOS용 작은 Markdown 에디터예요.",
+          subheading: "온디바이스 번역",
+          quote: "“그릇을 쓸모 있게 하는 것은 그 빈 속이다.” — 노자, 『도덕경』",
+          bullet1Bold: "그 자리에서 바로 번역",
+          bullet1Text: " — 제목 막대에서 Apple 온디바이스 번역을 바로 켜요",
+          bullet2Bold: "서식은 그대로",
+          bullet2BeforeCode: " — ",
+          bullet2Code: "notes.md",
+          bullet2AfterCode: " 같은 인라인 코드와 굵은 글씨가 그대로 유지돼요",
+          footer: "모든 처리는 이 Mac 안에서만 이루어져요.",
+        },
+      },
     },
     features: {
       heading: "딱 필요한 만큼만.",
@@ -453,35 +779,151 @@ export const content: Record<Lang, Content> = {
       copied: "コピーしました",
     },
     showcase: {
-      ariaLabel: "Tildeのスクリーンショット",
+      ariaLabel: "Tildeのプレビュー",
       defaultId: "reader-ja",
       items: [
         {
+          kind: "image",
           id: "md-ja",
           label: "Markdown",
+          caption:
+            "見出し・太字・引用・表をさりげなく整えつつ、Markdown の記号は薄くそのまま残します。",
           alt: "Tildeのエディタで開いたMarkdownノート。見出し、引用、リンク、リスト、区切り線、表、コードブロックの記号もすべて薄く表示されている",
         },
         {
+          kind: "image",
           id: "reader-ja",
           label: "Reader",
+          caption:
+            "⌘⇧R ひとつで、同じ書類を表やコードブロックまで読み取り専用で美しく表示します。",
           alt: "同じノートをReaderモードで表示したところ。引用バー、リンク、区切り線、表、コードブロックが読み取り専用できちんと描画される。エディタからショートカットひとつで切り替え",
         },
         {
+          kind: "demo",
+          id: "edit-highlight",
+          label: "変更ハイライト",
+          caption:
+            "インタラクティブWebデモ — 開いているファイルがほかのアプリで更新されると、自動で再読み込みし、変わった単語を淡い黄色でそっと示します。",
+        },
+        {
+          kind: "demo",
+          id: "translate",
+          label: "翻訳",
+          caption:
+            "インタラクティブWebデモ — Reader のタイトルバーから macOS 標準のオンデバイス翻訳（macOS 15+）を切り替えられます。コードや書式はそのままです。",
+        },
+        {
+          kind: "image",
           id: "yaml",
           label: "設定ファイル",
+          caption:
+            ".yaml・.json・.toml ではキーにだけそっと色をつけ、ほかは SF Mono のプレーン表示のまま。",
           alt: "Tildeで開いたconfig.yaml。キーにだけそっと色がつき、ほかはSF Monoのプレーンな表示のまま",
         },
         {
+          kind: "image",
           id: "txt-ja",
           label: "プレーンテキスト",
+          caption:
+            "プレーンテキストを SF Mono でウインドウいっぱいに。余計な装飾は一切ありません。",
           alt: "石川啄木『一握の砂』をプレーンテキストで開いたTildeのウインドウ",
         },
         {
+          kind: "image",
           id: "cjk",
           label: "あらゆる言語",
+          caption:
+            "日本語・韓国語・中国語が混在する文章もひとつのウインドウで。どんな UTF テキストも自然に開けます。",
           alt: "中国語・日本語・韓国語の詩がひとつのウインドウに並ぶノート。どんなUnicodeテキストもそのまま開ける",
         },
       ],
+    },
+    liveDemos: {
+      "edit-highlight": {
+        filename: "計画.md",
+        regionLabel: "Tildeの外部変更ハイライトのインタラクティブデモ",
+        statusIdle: "変更前の書類",
+        statusLit: "外部の変更を反映しハイライト表示",
+        replayLabel: "変更を再生",
+        reducedOriginalLabel: "変更前を表示",
+        reducedApplyLabel: "変更を反映",
+        heading: "リリースチェックリスト",
+        introBeforeBold: "",
+        introBold: { before: "v1.7", after: "v1.7.0" },
+        introMiddle: " の公開前に、",
+        introBuild: { before: "ローカル", after: "ユニバーサル" },
+        introAfterBuild: "ビルドの",
+        introCheck: { before: "確認", after: "公証" },
+        introEnd: "と cask の更新を済ませる。",
+        subheading: "タグ付けの前に",
+        bullets: [
+          "エディタとReaderモードの両方で自動再読み込みを確認",
+          "未保存の編集内容はほかのアプリからの書き込みでも保護",
+          {
+            prefix: "",
+            diff: {
+              before: "ハイライトが自然に戻ること",
+              after: "単語のハイライトが3秒で消えること",
+            },
+            suffix: "を確認",
+          },
+          {
+            prefix: "",
+            code: "smoke.sh",
+            middle: " を ",
+            diff: { before: "macOS 15", after: "macOS 26" },
+            suffix: " で検証",
+          },
+        ],
+        quotePrefix: "ほかのアプリの変更を",
+        quoteDiff: {
+          before: "静かに",
+          after: "単語ごとに",
+        },
+        quoteSuffix: "示します。",
+      },
+      translate: {
+        filename: "README.md",
+        regionLabel: "Tilde Readerモードのオンデバイス翻訳インタラクティブデモ",
+        translateLabel: "翻訳",
+        originalLabel: "原文",
+        readerTitle: "Readerモード",
+        statusOriginal: "原文 · EN",
+        statusTranslated: "翻訳済み · JA",
+        codeBlock: "brew install heyeuca/tap/tilde",
+        original: {
+          lang: "en",
+          title: "Tilde — A quiet text editor",
+          introBefore: "Open a file, read it, change a line, and close it. ",
+          introBold: "Tilde",
+          introAfter: " is a small Markdown editor for macOS with no projects or sidebars.",
+          subheading: "On-device translation",
+          quote: "“It is the hollow inside that makes a vessel useful.” — Laozi, Tao Te Ching",
+          bullet1Bold: "Translate in place",
+          bullet1Text: " — call Apple’s on-device translation right from the title bar",
+          bullet2Bold: "Keep formatting intact",
+          bullet2BeforeCode: " — inline code like ",
+          bullet2Code: "notes.md",
+          bullet2AfterCode: " and bold text stay untouched",
+          footer: "Everything stays local on your Mac.",
+        },
+        translated: {
+          lang: "ja",
+          title: "Tilde — 静かなテキストエディタ",
+          introBefore: "ファイルを開く、読む、一行だけ直して閉じる。",
+          introBold: "Tilde",
+          introAfter: "はプロジェクトもサイドバーもない、macOS向けの小さなMarkdownエディタです。",
+          subheading: "オンデバイス翻訳",
+          quote: "「器を役立てているのは内側のうつろだ。」— 老子『道徳経』",
+          bullet1Bold: "その場で翻訳",
+          bullet1Text: " — タイトルバーからAppleのオンデバイス翻訳を呼び出せます",
+          bullet2Bold: "書式はそのまま",
+          bullet2BeforeCode: " — ",
+          bullet2Code: "notes.md",
+          bullet2AfterCode: " のようなインラインコードや太字も崩れません",
+          footer: "すべての処理はMacの中だけで完結します。",
+        },
+      },
     },
     features: {
       heading: "必要なぶんだけ。",
@@ -618,35 +1060,151 @@ export const content: Record<Lang, Content> = {
       copied: "已复制",
     },
     showcase: {
-      ariaLabel: "Tilde 截图",
+      ariaLabel: "Tilde 展示",
       defaultId: "reader-zh",
       items: [
         {
+          kind: "image",
           id: "md-zh",
           label: "Markdown",
+          caption:
+            "标题、粗体、引用与表格轻度排版，同时所有 Markdown 标记都淡淡可见。",
           alt: "在 Tilde 编辑器中打开的 Markdown 笔记——标题、引用、链接、列表、分隔线、表格与代码块的标记淡淡可见",
         },
         {
+          kind: "image",
           id: "reader-zh",
           label: "阅读模式",
+          caption:
+            "按下 ⌘⇧R，即可在同一窗口将表格与高亮代码块渲染为干净的只读视图。",
           alt: "同一篇笔记的阅读模式：引用线、链接、分隔线、表格与代码块都完整渲染为只读，按一个快捷键即可与编辑器切换",
         },
         {
+          kind: "demo",
+          id: "edit-highlight",
+          label: "变更高亮",
+          caption:
+            "交互式网页演示 — 其他应用修改了已打开的文件时，Tilde 会重新加载，并将变动的词语短暂以淡黄色标出。",
+        },
+        {
+          kind: "demo",
+          id: "translate",
+          label: "翻译",
+          caption:
+            "交互式网页演示 — 直接在阅读模式标题栏切换 macOS 设备端 Apple 翻译（macOS 15+），代码与排版保持原样。",
+        },
+        {
+          kind: "image",
           id: "yaml",
           label: "配置文件",
+          caption:
+            "在 .yaml、.json 与 .toml 中，只有键带上淡淡的颜色，其余保持 SF Mono 原样。",
           alt: "在 Tilde 中打开的 config.yaml——只有键带上淡淡的颜色，其余保持原样，字体为 SF Mono",
         },
         {
+          kind: "image",
           id: "txt-zh",
           label: "纯文本",
+          caption:
+            "以 SF Mono 铺满窗口阅读和编辑纯文本，不加任何多余装饰。",
           alt: "在 Tilde 中以纯文本打开的陶渊明《饮酒·其五》",
         },
         {
+          kind: "image",
           id: "cjk",
           label: "任何语言",
+          caption:
+            "多种文字混排在同一窗口中，任何 UTF 文本都能原样自然呈现。",
           alt: "中日韩三种文字的诗句同在一个窗口——任何 Unicode 文本都能原样打开",
         },
       ],
+    },
+    liveDemos: {
+      "edit-highlight": {
+        filename: "计划.md",
+        regionLabel: "Tilde 外部变更高亮交互演示",
+        statusIdle: "原始文稿",
+        statusLit: "已加载外部变更并高亮",
+        replayLabel: "重放变更",
+        reducedOriginalLabel: "查看原文",
+        reducedApplyLabel: "应用变更",
+        heading: "发布清单",
+        introBeforeBold: "在发布 ",
+        introBold: { before: "v1.7", after: "v1.7.0" },
+        introMiddle: " 前，确认",
+        introBuild: { before: "本地", after: "通用" },
+        introAfterBuild: "构建通过",
+        introCheck: { before: "检查", after: "公证" },
+        introEnd: "，且 cask 更新无误。",
+        subheading: "打标签之前",
+        bullets: [
+          "验证编辑器与阅读模式下的自动重载",
+          "其他应用写入时保持未保存的修改不动",
+          {
+            prefix: "确认",
+            diff: {
+              before: "高亮自然淡出",
+              after: "词语高亮在三秒后淡出",
+            },
+            suffix: "",
+          },
+          {
+            prefix: "在 ",
+            code: "smoke.sh",
+            middle: " 中验证 ",
+            diff: { before: "macOS 15", after: "macOS 26" },
+            suffix: " 兼容性",
+          },
+        ],
+        quotePrefix: "其他应用改动文件时，",
+        quoteDiff: {
+          before: "静默重载",
+          after: "逐词高亮并重载",
+        },
+        quoteSuffix: "。",
+      },
+      translate: {
+        filename: "README.md",
+        regionLabel: "Tilde 阅读模式设备端翻译交互演示",
+        translateLabel: "翻译",
+        originalLabel: "原文",
+        readerTitle: "阅读模式",
+        statusOriginal: "原文 · EN",
+        statusTranslated: "已翻译 · ZH",
+        codeBlock: "brew install heyeuca/tap/tilde",
+        original: {
+          lang: "en",
+          title: "Tilde — A quiet text editor",
+          introBefore: "Open a file, read it, change a line, and close it. ",
+          introBold: "Tilde",
+          introAfter: " is a small Markdown editor for macOS with no projects or sidebars.",
+          subheading: "On-device translation",
+          quote: "“It is the hollow inside that makes a vessel useful.” — Laozi, Tao Te Ching",
+          bullet1Bold: "Translate in place",
+          bullet1Text: " — call Apple’s on-device translation right from the title bar",
+          bullet2Bold: "Keep formatting intact",
+          bullet2BeforeCode: " — inline code like ",
+          bullet2Code: "notes.md",
+          bullet2AfterCode: " and bold text stay untouched",
+          footer: "Everything stays local on your Mac.",
+        },
+        translated: {
+          lang: "zh",
+          title: "Tilde — 安静的文本编辑器",
+          introBefore: "打开文件、读一读、改一行，然后关掉。",
+          introBold: "Tilde",
+          introAfter: " 是一款没有项目也没有边栏的 macOS 小型 Markdown 编辑器。",
+          subheading: "设备端翻译",
+          quote: "“埏埴以为器，当其无，有器之用。”——老子《道德经》",
+          bullet1Bold: "就地翻译",
+          bullet1Text: " — 直接从标题栏启用 Apple 设备端翻译",
+          bullet2Bold: "排版不变",
+          bullet2BeforeCode: " — 像 ",
+          bullet2Code: "notes.md",
+          bullet2AfterCode: " 这样的行内代码和粗体都会原样保留",
+          footer: "所有处理都在你的 Mac 本地完成。",
+        },
+      },
     },
     features: {
       heading: "刚刚好，不多一分。",

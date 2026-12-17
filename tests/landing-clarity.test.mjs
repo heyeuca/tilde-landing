@@ -506,3 +506,242 @@ test("Slice 9: HTML id parsing matches only whitespace-delimited id attributes a
     "getAllElementIds must only extract whitespace-delimited element id attributes",
   );
 });
+
+function getShowcaseSection(html) {
+  const match = html.match(
+    /<section\b([^>]*\bclass="[^"]*\bshowcase\b[^"]*"[^>]*)>([\s\S]*?)<\/section>/i,
+  );
+  assert.ok(match, "Expected <section class='showcase'> in exported HTML");
+  return {
+    attrs: match[1],
+    id: getAttr(`<section ${match[1]}>`, "id"),
+    innerHtml: match[2],
+  };
+}
+
+test("Slice 10: Unused static highlight/translate PNGs are removed from public/ and out/ and no redundant #highlights section exists", () => {
+  const removedAssets = [
+    "app-edit-highlight-light.png",
+    "app-edit-highlight-dark.png",
+    "app-translate-light.png",
+    "app-translate-dark.png",
+  ];
+
+  for (const name of removedAssets) {
+    for (const dir of [path.join(ROOT, "public"), OUT]) {
+      assert.equal(
+        fs.existsSync(path.join(dir, name)),
+        false,
+        `Unused static asset should be removed: ${path.join(dir, name)}`,
+      );
+    }
+  }
+
+  for (const locale of LOCALES) {
+    const html = readOut(locale.file);
+    assert.doesNotMatch(
+      html,
+      /\bclass="[^"]*\bfeature-showcase\b[^"]*"/i,
+      `${locale.lang} must not render a redundant .feature-showcase section`,
+    );
+    assert.doesNotMatch(
+      html,
+      /\bid="highlights"/i,
+      `${locale.lang} must not render a separate redundant #highlights section`,
+    );
+  }
+});
+
+test("Slice 11: Unified showcase integrates live interactive Edit Highlighting and Translation demos with localized copy, controls, and honest demo captions across all 4 locales", () => {
+  const expectedByLocale = {
+    en: {
+      ariaLabel: "Tilde showcase",
+      defaultTabId: "showcase-tab-reader-en",
+      tabIds: [
+        "showcase-tab-md-en",
+        "showcase-tab-reader-en",
+        "showcase-tab-edit-highlight",
+        "showcase-tab-translate",
+        "showcase-tab-yaml",
+        "showcase-tab-txt-en",
+        "showcase-tab-cjk",
+      ],
+      tabLabels: [
+        "Markdown",
+        "Reader",
+        "Edit Highlighting",
+        "Translation",
+        "Config files",
+        "Plain text",
+        "Any language",
+      ],
+      replayLabel: "Replay edit",
+      translateLabel: "Translate",
+      editCaption: /Interactive web demo/i,
+      translateCaption: /Interactive web demo/i,
+    },
+    ko: {
+      ariaLabel: "Tilde 미리보기",
+      defaultTabId: "showcase-tab-reader-ko",
+      tabIds: [
+        "showcase-tab-md-ko",
+        "showcase-tab-reader-ko",
+        "showcase-tab-edit-highlight",
+        "showcase-tab-translate",
+        "showcase-tab-yaml",
+        "showcase-tab-txt-ko",
+        "showcase-tab-cjk",
+      ],
+      tabLabels: [
+        "Markdown",
+        "Reader",
+        "변경 하이라이트",
+        "번역",
+        "설정 파일",
+        "일반 텍스트",
+        "모든 언어",
+      ],
+      replayLabel: "변경 다시 보기",
+      translateLabel: "번역",
+      editCaption: /인터랙티브 웹 데모/,
+      translateCaption: /인터랙티브 웹 데모/,
+    },
+    ja: {
+      ariaLabel: "Tildeのプレビュー",
+      defaultTabId: "showcase-tab-reader-ja",
+      tabIds: [
+        "showcase-tab-md-ja",
+        "showcase-tab-reader-ja",
+        "showcase-tab-edit-highlight",
+        "showcase-tab-translate",
+        "showcase-tab-yaml",
+        "showcase-tab-txt-ja",
+        "showcase-tab-cjk",
+      ],
+      tabLabels: [
+        "Markdown",
+        "Reader",
+        "変更ハイライト",
+        "翻訳",
+        "設定ファイル",
+        "プレーンテキスト",
+        "あらゆる言語",
+      ],
+      replayLabel: "変更を再生",
+      translateLabel: "翻訳",
+      editCaption: /インタラクティブWebデモ/,
+      translateCaption: /インタラクティブWebデモ/,
+    },
+    zh: {
+      ariaLabel: "Tilde 展示",
+      defaultTabId: "showcase-tab-reader-zh",
+      tabIds: [
+        "showcase-tab-md-zh",
+        "showcase-tab-reader-zh",
+        "showcase-tab-edit-highlight",
+        "showcase-tab-translate",
+        "showcase-tab-yaml",
+        "showcase-tab-txt-zh",
+        "showcase-tab-cjk",
+      ],
+      tabLabels: [
+        "Markdown",
+        "阅读模式",
+        "变更高亮",
+        "翻译",
+        "配置文件",
+        "纯文本",
+        "任何语言",
+      ],
+      replayLabel: "重放变更",
+      translateLabel: "翻译",
+      editCaption: /交互式网页演示/,
+      translateCaption: /交互式网页演示/,
+    },
+  };
+
+  for (const locale of LOCALES) {
+    const html = readOut(locale.file);
+    const spec = expectedByLocale[locale.lang];
+    const section = getShowcaseSection(html);
+    assert.equal(section.id, "showcase", `${locale.lang} unified showcase must have id="showcase"`);
+
+    const tablistMatch = section.innerHtml.match(/<div\b[^>]*role="tablist"[^>]*>/i);
+    assert.ok(tablistMatch, `${locale.lang} showcase missing tablist`);
+    assert.equal(getAttr(tablistMatch[0], "aria-label"), spec.ariaLabel, `${locale.lang} tablist aria-label mismatch`);
+
+    const tabs = [...section.innerHtml.matchAll(/<button\b([^>]*role="tab"[^>]*)>([\s\S]*?)<\/button>/gi)].map(
+      (m) => ({
+        id: getAttr(`<button ${m[1]}>`, "id"),
+        controls: getAttr(`<button ${m[1]}>`, "aria-controls"),
+        selected: getAttr(`<button ${m[1]}>`, "aria-selected"),
+        kind: getAttr(`<button ${m[1]}>`, "data-kind"),
+        label: decodeHtml(m[2]),
+      }),
+    );
+    assert.deepEqual(
+      tabs.map((t) => t.id),
+      spec.tabIds,
+      `${locale.lang} unified showcase tab ids mismatch`,
+    );
+    assert.deepEqual(
+      tabs.map((t) => t.label),
+      spec.tabLabels,
+      `${locale.lang} unified showcase tab labels mismatch`,
+    );
+    assert.deepEqual(
+      tabs.map((t) => t.kind),
+      ["image", "image", "demo", "demo", "image", "image", "image"],
+      `${locale.lang} showcase tab kinds mismatch`,
+    );
+    assert.ok(
+      tabs.every((t) => t.controls === "showcase-panel"),
+      `${locale.lang} all showcase tabs must control showcase-panel`,
+    );
+    assert.deepEqual(
+      tabs.map((t) => t.selected),
+      spec.tabIds.map((id) => String(id === spec.defaultTabId)),
+      `${locale.lang} default selected tab mismatch`,
+    );
+
+    // Live interactive demo windows are rendered cleanly in the showcase DOM.
+    assert.match(
+      section.innerHtml,
+      /data-demo-kind="edit-highlight"/,
+      `${locale.lang} missing edit-highlight live demo container`,
+    );
+    assert.match(
+      section.innerHtml,
+      /data-demo-kind="translate"/,
+      `${locale.lang} missing translate live demo container`,
+    );
+    assert.ok(
+      section.innerHtml.includes(spec.replayLabel),
+      `${locale.lang} missing localized Replay control label (${spec.replayLabel})`,
+    );
+    assert.match(
+      section.innerHtml,
+      /class="demo-translate-btn"[^>]*aria-pressed="false"/,
+      `${locale.lang} missing interactive translate toggle button`,
+    );
+    assert.ok(
+      section.innerHtml.includes(spec.translateLabel),
+      `${locale.lang} missing localized Translate control label (${spec.translateLabel})`,
+    );
+
+    // Honest live-demo captions (indices 2 and 3 correspond to edit-highlight & translate).
+    const captions = [...section.innerHtml.matchAll(/<p\b[^>]*class="showcase-caption"[^>]*>([\s\S]*?)<\/p>/gi)].map(
+      (m) => decodeHtml(m[1]),
+    );
+    assert.equal(captions.length, 7, `${locale.lang} expected 7 showcase captions`);
+    assert.match(captions[2], spec.editCaption, `${locale.lang} edit-highlight caption must identify live web demo`);
+    assert.match(captions[3], spec.translateCaption, `${locale.lang} translate caption must identify live web demo`);
+
+    // Static screenshot tabs retain 5 light/dark <picture> pairs (no removed static PNGs).
+    const sources = [...section.innerHtml.matchAll(/<source\b[^>]*>/gi)].map((m) => getAttr(m[0], "srcset"));
+    assert.equal(sources.length, 5, `${locale.lang} expected 5 static screenshot <source> entries`);
+    for (const src of sources) {
+      assert.doesNotMatch(src ?? "", /edit-highlight|translate/, `${locale.lang} must not reference removed static PNGs`);
+    }
+  }
+});

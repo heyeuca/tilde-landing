@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "sh scripts/build.sh",
+    "typecheck": "tsc --noEmit",
     "test": "npm run build && node --test tests/landing-clarity.test.mjs"
   },
   "dependencies": {

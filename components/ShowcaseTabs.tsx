@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import LiveShowcaseDemo, {
+  type LiveDemosMap,
+} from "@/components/LiveShowcaseDemo";
+import type { ShowcaseItemConfig } from "@/lib/content";
 
-export interface ShowcaseItem {
-  /** Matches public/app-<id>-{light,dark}.png */
-  id: string;
-  label: string;
-  alt: string;
-}
+export type ShowcaseItem = ShowcaseItemConfig;
 
 interface Indicator {
   x: number;
@@ -18,12 +17,18 @@ interface Indicator {
 
 export default function ShowcaseTabs({
   items,
+  liveDemos,
   ariaLabel,
   defaultId,
+  idPrefix = "showcase",
+  tabsPosition = "top",
 }: {
   items: ShowcaseItem[];
+  liveDemos: LiveDemosMap;
   ariaLabel: string;
   defaultId?: string;
+  idPrefix?: string;
+  tabsPosition?: "top" | "bottom";
 }) {
   const [active, setActive] = useState(() =>
     Math.max(
@@ -32,6 +37,9 @@ export default function ShowcaseTabs({
     ),
   );
   const item = items[active];
+  const panelId = `${idPrefix}-panel`;
+  const tabId = (id: string) => `${idPrefix}-tab-${id}`;
+  const hasCaptions = items.some((it) => Boolean(it.caption));
 
   // The selection pill is one element that slides between tabs (like a
   // segmented control) instead of a background that switches on and off.
@@ -67,86 +75,134 @@ export default function ShowcaseTabs({
   }, [indicator, settled]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    let next: number | null = null;
+    if (e.key === "ArrowRight") next = (active + 1) % items.length;
+    else if (e.key === "ArrowLeft")
+      next = (active - 1 + items.length) % items.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = items.length - 1;
+    if (next === null) return;
     e.preventDefault();
-    const delta = e.key === "ArrowRight" ? 1 : -1;
-    const next = (active + delta + items.length) % items.length;
     setActive(next);
-    document.getElementById(`showcase-tab-${items[next].id}`)?.focus();
+    document.getElementById(tabId(items[next].id))?.focus();
   };
 
-  return (
-    <>
-      <div
-        role="tabpanel"
-        id="showcase-panel"
-        aria-labelledby={`showcase-tab-${item.id}`}
-      >
-        <div className="showcase-viewport">
-          {/* Every capture stays mounted, stacked in one grid cell, and only
-              the active one is opaque. The window chrome is identical across
-              shots, so the frame appears to stay put while the document
-              inside it cross-fades. */}
-          <div className="showcase-stack">
-            {items.map((it, i) => (
+  const tabList = (
+    <div
+      ref={listRef}
+      role="tablist"
+      aria-label={ariaLabel}
+      className="showcase-tabs"
+      data-position={tabsPosition === "top" ? "top" : undefined}
+      onKeyDown={onKeyDown}
+    >
+      {indicator && (
+        <span
+          aria-hidden="true"
+          className="showcase-tab-indicator"
+          data-settled={settled || undefined}
+          style={{
+            transform: `translate(${indicator.x}px, ${indicator.y}px)`,
+            width: indicator.width,
+            height: indicator.height,
+          }}
+        />
+      )}
+      {items.map((it, i) => (
+        <button
+          key={it.id}
+          id={tabId(it.id)}
+          role="tab"
+          aria-selected={i === active}
+          aria-controls={panelId}
+          tabIndex={i === active ? 0 : -1}
+          className="showcase-tab"
+          data-kind={it.kind}
+          onClick={() => setActive(i)}
+        >
+          {it.label}
+        </button>
+      ))}
+    </div>
+  );
+
+  const tabPanel = (
+    <div role="tabpanel" id={panelId} aria-labelledby={tabId(item.id)}>
+      <div className="showcase-viewport" data-active-kind={item.kind}>
+        {/* Every capture and live demo stays mounted in one shared grid cell
+            so the window frame stays put while content cross-fades cleanly. */}
+        <div className="showcase-stack" data-active-kind={item.kind}>
+          {items.map((it, i) => {
+            const isActive = i === active;
+            if (it.kind === "demo") {
+              return (
+                <div
+                  key={it.id}
+                  className="showcase-frame showcase-frame-demo"
+                  data-kind="demo"
+                  data-active={isActive || undefined}
+                  aria-hidden={!isActive || undefined}
+                >
+                  <LiveShowcaseDemo
+                    demoId={it.id}
+                    liveDemos={liveDemos}
+                    active={isActive}
+                  />
+                </div>
+              );
+            }
+            return (
               <picture
                 key={it.id}
                 className="showcase-frame"
-                data-active={i === active || undefined}
-                aria-hidden={i !== active || undefined}
+                data-kind="image"
+                data-active={isActive || undefined}
+                aria-hidden={!isActive || undefined}
               >
                 <source
-                  srcSet={`/app-${it.id}-dark.png`}
+                  srcSet={it.darkSrc ?? `/app-${it.id}-dark.png`}
                   media="(prefers-color-scheme: dark)"
                 />
                 <img
                   className="showcase-shot"
-                  src={`/app-${it.id}-light.png`}
+                  src={it.lightSrc ?? `/app-${it.id}-light.png`}
                   width={1600}
                   height={1120}
-                  alt={i === active ? it.alt : ""}
-                  loading={i === active ? "eager" : "lazy"}
+                  alt={isActive ? it.alt : ""}
+                  loading={isActive ? "eager" : "lazy"}
                   decoding="async"
                 />
               </picture>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
-      <div
-        ref={listRef}
-        role="tablist"
-        aria-label={ariaLabel}
-        className="showcase-tabs"
-        onKeyDown={onKeyDown}
-      >
-        {indicator && (
-          <span
-            aria-hidden="true"
-            className="showcase-tab-indicator"
-            data-settled={settled || undefined}
-            style={{
-              transform: `translate(${indicator.x}px, ${indicator.y}px)`,
-              width: indicator.width,
-              height: indicator.height,
-            }}
-          />
-        )}
-        {items.map((it, i) => (
-          <button
-            key={it.id}
-            id={`showcase-tab-${it.id}`}
-            role="tab"
-            aria-selected={i === active}
-            aria-controls="showcase-panel"
-            tabIndex={i === active ? 0 : -1}
-            className="showcase-tab"
-            onClick={() => setActive(i)}
-          >
-            {it.label}
-          </button>
-        ))}
-      </div>
+      {hasCaptions && (
+        <div className="showcase-caption-stack">
+          {items.map((it, i) => (
+            <p
+              key={it.id}
+              className="showcase-caption"
+              data-active={i === active || undefined}
+              aria-hidden={i !== active || undefined}
+            >
+              {it.caption}
+            </p>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  return tabsPosition === "top" ? (
+    <>
+      {tabList}
+      {tabPanel}
+    </>
+  ) : (
+    <>
+      {tabPanel}
+      {tabList}
     </>
   );
 }
