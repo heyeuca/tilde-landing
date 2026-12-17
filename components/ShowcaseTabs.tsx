@@ -1,16 +1,12 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import LiveShowcaseDemo, {
+  type LiveDemosMap,
+} from "@/components/LiveShowcaseDemo";
+import type { ShowcaseItemConfig } from "@/lib/content";
 
-export interface ShowcaseItem {
-  /** Matches public/app-<id>-{light,dark}.png unless lightSrc/darkSrc are provided */
-  id: string;
-  label: string;
-  alt: string;
-  caption?: string;
-  lightSrc?: string;
-  darkSrc?: string;
-}
+export type ShowcaseItem = ShowcaseItemConfig;
 
 interface Indicator {
   x: number;
@@ -21,12 +17,14 @@ interface Indicator {
 
 export default function ShowcaseTabs({
   items,
+  liveDemos,
   ariaLabel,
   defaultId,
   idPrefix = "showcase",
-  tabsPosition = "bottom",
+  tabsPosition = "top",
 }: {
   items: ShowcaseItem[];
+  liveDemos: LiveDemosMap;
   ariaLabel: string;
   defaultId?: string;
   idPrefix?: string;
@@ -119,6 +117,7 @@ export default function ShowcaseTabs({
           aria-controls={panelId}
           tabIndex={i === active ? 0 : -1}
           className="showcase-tab"
+          data-kind={it.kind}
           onClick={() => setActive(i)}
         >
           {it.label}
@@ -129,34 +128,53 @@ export default function ShowcaseTabs({
 
   const tabPanel = (
     <div role="tabpanel" id={panelId} aria-labelledby={tabId(item.id)}>
-      <div className="showcase-viewport">
-        {/* Every capture stays mounted, stacked in one grid cell, and only
-            the active one is opaque. The window chrome is identical across
-            shots, so the frame appears to stay put while the document
-            inside it cross-fades. */}
-        <div className="showcase-stack">
-          {items.map((it, i) => (
-            <picture
-              key={it.id}
-              className="showcase-frame"
-              data-active={i === active || undefined}
-              aria-hidden={i !== active || undefined}
-            >
-              <source
-                srcSet={it.darkSrc ?? `/app-${it.id}-dark.png`}
-                media="(prefers-color-scheme: dark)"
-              />
-              <img
-                className="showcase-shot"
-                src={it.lightSrc ?? `/app-${it.id}-light.png`}
-                width={1600}
-                height={1120}
-                alt={i === active ? it.alt : ""}
-                loading={i === active ? "eager" : "lazy"}
-                decoding="async"
-              />
-            </picture>
-          ))}
+      <div className="showcase-viewport" data-active-kind={item.kind}>
+        {/* Every capture and live demo stays mounted in one shared grid cell
+            so the window frame stays put while content cross-fades cleanly. */}
+        <div className="showcase-stack" data-active-kind={item.kind}>
+          {items.map((it, i) => {
+            const isActive = i === active;
+            if (it.kind === "demo") {
+              return (
+                <div
+                  key={it.id}
+                  className="showcase-frame showcase-frame-demo"
+                  data-kind="demo"
+                  data-active={isActive || undefined}
+                  aria-hidden={!isActive || undefined}
+                >
+                  <LiveShowcaseDemo
+                    demoId={it.id}
+                    liveDemos={liveDemos}
+                    active={isActive}
+                  />
+                </div>
+              );
+            }
+            return (
+              <picture
+                key={it.id}
+                className="showcase-frame"
+                data-kind="image"
+                data-active={isActive || undefined}
+                aria-hidden={!isActive || undefined}
+              >
+                <source
+                  srcSet={it.darkSrc ?? `/app-${it.id}-dark.png`}
+                  media="(prefers-color-scheme: dark)"
+                />
+                <img
+                  className="showcase-shot"
+                  src={it.lightSrc ?? `/app-${it.id}-light.png`}
+                  width={1600}
+                  height={1120}
+                  alt={isActive ? it.alt : ""}
+                  loading={isActive ? "eager" : "lazy"}
+                  decoding="async"
+                />
+              </picture>
+            );
+          })}
         </div>
       </div>
       {hasCaptions && (

@@ -507,21 +507,11 @@ test("Slice 9: HTML id parsing matches only whitespace-delimited id attributes a
   );
 });
 
-function readPngDimensions(filePath) {
-  const buf = fs.readFileSync(filePath);
-  const pngSig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-  assert.ok(buf.subarray(0, 8).equals(pngSig), `${filePath} is not a valid PNG`);
-  return {
-    width: buf.readUInt32BE(16),
-    height: buf.readUInt32BE(20),
-  };
-}
-
-function getFeatureShowcaseSection(html) {
+function getShowcaseSection(html) {
   const match = html.match(
-    /<section\b([^>]*\bclass="[^"]*\bfeature-showcase\b[^"]*"[^>]*)>([\s\S]*?)<\/section>/i,
+    /<section\b([^>]*\bclass="[^"]*\bshowcase\b[^"]*"[^>]*)>([\s\S]*?)<\/section>/i,
   );
-  assert.ok(match, "Expected <section class='feature-showcase'> in exported HTML");
+  assert.ok(match, "Expected <section class='showcase'> in exported HTML");
   return {
     attrs: match[1],
     id: getAttr(`<section ${match[1]}>`, "id"),
@@ -529,96 +519,155 @@ function getFeatureShowcaseSection(html) {
   };
 }
 
-test("Slice 10: Feature showcase PNG assets exist in public/ and out/ at 1600x1120 for both light and dark themes", () => {
-  const assets = [
+test("Slice 10: Unused static highlight/translate PNGs are removed from public/ and out/ and no redundant #highlights section exists", () => {
+  const removedAssets = [
     "app-edit-highlight-light.png",
     "app-edit-highlight-dark.png",
     "app-translate-light.png",
     "app-translate-dark.png",
   ];
 
-  for (const name of assets) {
+  for (const name of removedAssets) {
     for (const dir of [path.join(ROOT, "public"), OUT]) {
-      const fullPath = path.join(dir, name);
-      assert.ok(fs.existsSync(fullPath), `Missing showcase asset: ${fullPath}`);
-      const dims = readPngDimensions(fullPath);
-      assert.deepEqual(
-        dims,
-        { width: 1600, height: 1120 },
-        `Expected 1600x1120 dimensions for ${fullPath}`,
+      assert.equal(
+        fs.existsSync(path.join(dir, name)),
+        false,
+        `Unused static asset should be removed: ${path.join(dir, name)}`,
       );
     }
   }
+
+  for (const locale of LOCALES) {
+    const html = readOut(locale.file);
+    assert.doesNotMatch(
+      html,
+      /\bclass="[^"]*\bfeature-showcase\b[^"]*"/i,
+      `${locale.lang} must not render a redundant .feature-showcase section`,
+    );
+    assert.doesNotMatch(
+      html,
+      /\bid="highlights"/i,
+      `${locale.lang} must not render a separate redundant #highlights section`,
+    );
+  }
 });
 
-test("Slice 11: Feature showcase renders localized Edit Highlighting and Translation tabs, captions, alt text, and light/dark pictures across all 4 locales", () => {
+test("Slice 11: Unified showcase integrates live interactive Edit Highlighting and Translation demos with localized copy, controls, and honest demo captions across all 4 locales", () => {
   const expectedByLocale = {
     en: {
-      heading: "Still just one window.",
-      ariaLabel: "Tilde feature showcase",
-      tabs: ["Edit Highlighting", "Translation"],
-      captions: [
-        "When another app updates an open file, Tilde reloads it and gently highlights the changed words before fading out.",
-        "Translate a document in Reader mode with Apple's built-in macOS Translation (macOS 15+), keeping code and formatting intact.",
+      ariaLabel: "Tilde showcase",
+      defaultTabId: "showcase-tab-reader-en",
+      tabIds: [
+        "showcase-tab-md-en",
+        "showcase-tab-reader-en",
+        "showcase-tab-edit-highlight",
+        "showcase-tab-translate",
+        "showcase-tab-yaml",
+        "showcase-tab-txt-en",
+        "showcase-tab-cjk",
       ],
-      activeAlt:
-        "plan.md open in Tilde's editor, with externally changed words highlighted softly in yellow",
-      translateAlt:
-        "README.ja.md translated into English in Tilde's Reader mode, with inline code, bold text, blockquote, and code block preserved",
+      tabLabels: [
+        "Markdown",
+        "Reader",
+        "Edit Highlighting",
+        "Translation",
+        "Config files",
+        "Plain text",
+        "Any language",
+      ],
+      replayLabel: "Replay edit",
+      translateLabel: "Translate",
+      editCaption: /Interactive web demo/i,
+      translateCaption: /Interactive web demo/i,
     },
     ko: {
-      heading: "여전히, 창 하나 그대로.",
-      ariaLabel: "Tilde 기능 미리보기",
-      tabs: ["변경 하이라이트", "번역"],
-      captions: [
-        "다른 앱이 열어 둔 파일을 수정하면 Tilde가 바로 다시 불러와 바뀐 단어만 잠시 노랗게 표시해요.",
-        "Reader 모드에서 macOS 기본 제공 Apple 번역(macOS 15+)으로 문서를 바로 번역해요. 코드와 서식은 그대로 유지돼요.",
+      ariaLabel: "Tilde 미리보기",
+      defaultTabId: "showcase-tab-reader-ko",
+      tabIds: [
+        "showcase-tab-md-ko",
+        "showcase-tab-reader-ko",
+        "showcase-tab-edit-highlight",
+        "showcase-tab-translate",
+        "showcase-tab-yaml",
+        "showcase-tab-txt-ko",
+        "showcase-tab-cjk",
       ],
-      activeAlt:
-        "Tilde 에디터에서 연 plan.md. 외부에서 바뀐 단어들이 노란 하이라이트로 표시되어 있어요",
-      translateAlt:
-        "Tilde Reader 모드에서 번역된 README.ja.md. 인라인 코드, 굵은 글씨, 인용문, 코드 블록 서식이 그대로 유지되어 있어요",
+      tabLabels: [
+        "Markdown",
+        "Reader",
+        "변경 하이라이트",
+        "번역",
+        "설정 파일",
+        "일반 텍스트",
+        "모든 언어",
+      ],
+      replayLabel: "변경 다시 보기",
+      translateLabel: "번역",
+      editCaption: /인터랙티브 웹 데모/,
+      translateCaption: /인터랙티브 웹 데모/,
     },
     ja: {
-      heading: "それでも、ウインドウひとつ。",
-      ariaLabel: "Tildeの機能プレビュー",
-      tabs: ["変更ハイライト", "翻訳"],
-      captions: [
-        "開いているファイルがほかのアプリで更新されると、自動で再読み込みし、変わった単語を淡い黄色でそっと示します。",
-        "Readerモードのまま、macOS標準のApple翻訳（macOS 15+）で書類を翻訳します。コードや書式は崩れません。",
+      ariaLabel: "Tildeのプレビュー",
+      defaultTabId: "showcase-tab-reader-ja",
+      tabIds: [
+        "showcase-tab-md-ja",
+        "showcase-tab-reader-ja",
+        "showcase-tab-edit-highlight",
+        "showcase-tab-translate",
+        "showcase-tab-yaml",
+        "showcase-tab-txt-ja",
+        "showcase-tab-cjk",
       ],
-      activeAlt:
-        "Tildeのエディタで開いたplan.md。外部で書き換わった単語が淡い黄色でハイライトされている",
-      translateAlt:
-        "TildeのReaderモードで翻訳表示したREADME.ja.md。インラインコードや太字、引用、コードブロックの書式が保たれている",
+      tabLabels: [
+        "Markdown",
+        "Reader",
+        "変更ハイライト",
+        "翻訳",
+        "設定ファイル",
+        "プレーンテキスト",
+        "あらゆる言語",
+      ],
+      replayLabel: "変更を再生",
+      translateLabel: "翻訳",
+      editCaption: /インタラクティブWebデモ/,
+      translateCaption: /インタラクティブWebデモ/,
     },
     zh: {
-      heading: "依然，只是一个窗口。",
-      ariaLabel: "Tilde 功能展示",
-      tabs: ["变更高亮", "翻译"],
-      captions: [
-        "其他应用修改了已打开的文件时，Tilde 会自动重新加载，并将变动的词语短暂以淡黄色标出。",
-        "在阅读模式中直接调用 macOS 内置的 Apple 翻译（macOS 15+）翻译文稿，代码与排版保持原样。",
+      ariaLabel: "Tilde 展示",
+      defaultTabId: "showcase-tab-reader-zh",
+      tabIds: [
+        "showcase-tab-md-zh",
+        "showcase-tab-reader-zh",
+        "showcase-tab-edit-highlight",
+        "showcase-tab-translate",
+        "showcase-tab-yaml",
+        "showcase-tab-txt-zh",
+        "showcase-tab-cjk",
       ],
-      activeAlt:
-        "在 Tilde 编辑器中打开的 plan.md，外部修改过的词语以淡黄色高亮标出",
-      translateAlt:
-        "在 Tilde 阅读模式中翻译后的 README.ja.md，行内代码、粗体、引用与代码块格式均保持原样",
+      tabLabels: [
+        "Markdown",
+        "阅读模式",
+        "变更高亮",
+        "翻译",
+        "配置文件",
+        "纯文本",
+        "任何语言",
+      ],
+      replayLabel: "重放变更",
+      translateLabel: "翻译",
+      editCaption: /交互式网页演示/,
+      translateCaption: /交互式网页演示/,
     },
   };
 
   for (const locale of LOCALES) {
     const html = readOut(locale.file);
     const spec = expectedByLocale[locale.lang];
-    const section = getFeatureShowcaseSection(html);
-    assert.equal(section.id, "highlights", `${locale.lang} feature showcase must have id="highlights"`);
-
-    const headingMatch = section.innerHtml.match(/<h2\b[^>]*class="section-heading"[^>]*>([\s\S]*?)<\/h2>/i);
-    assert.ok(headingMatch, `${locale.lang} feature showcase missing section heading`);
-    assert.equal(decodeHtml(headingMatch[1]), spec.heading, `${locale.lang} feature showcase heading mismatch`);
+    const section = getShowcaseSection(html);
+    assert.equal(section.id, "showcase", `${locale.lang} unified showcase must have id="showcase"`);
 
     const tablistMatch = section.innerHtml.match(/<div\b[^>]*role="tablist"[^>]*>/i);
-    assert.ok(tablistMatch, `${locale.lang} feature showcase missing tablist`);
+    assert.ok(tablistMatch, `${locale.lang} showcase missing tablist`);
     assert.equal(getAttr(tablistMatch[0], "aria-label"), spec.ariaLabel, `${locale.lang} tablist aria-label mismatch`);
 
     const tabs = [...section.innerHtml.matchAll(/<button\b([^>]*role="tab"[^>]*)>([\s\S]*?)<\/button>/gi)].map(
@@ -626,66 +675,73 @@ test("Slice 11: Feature showcase renders localized Edit Highlighting and Transla
         id: getAttr(`<button ${m[1]}>`, "id"),
         controls: getAttr(`<button ${m[1]}>`, "aria-controls"),
         selected: getAttr(`<button ${m[1]}>`, "aria-selected"),
+        kind: getAttr(`<button ${m[1]}>`, "data-kind"),
         label: decodeHtml(m[2]),
       }),
     );
     assert.deepEqual(
       tabs.map((t) => t.id),
-      ["feature-showcase-tab-edit-highlight", "feature-showcase-tab-translate"],
-      `${locale.lang} feature showcase tab ids mismatch`,
+      spec.tabIds,
+      `${locale.lang} unified showcase tab ids mismatch`,
     );
     assert.deepEqual(
       tabs.map((t) => t.label),
-      spec.tabs,
-      `${locale.lang} feature showcase tab labels mismatch`,
+      spec.tabLabels,
+      `${locale.lang} unified showcase tab labels mismatch`,
     );
     assert.deepEqual(
-      tabs.map((t) => t.controls),
-      ["feature-showcase-panel", "feature-showcase-panel"],
-      `${locale.lang} feature showcase tabs must control feature-showcase-panel`,
+      tabs.map((t) => t.kind),
+      ["image", "image", "demo", "demo", "image", "image", "image"],
+      `${locale.lang} showcase tab kinds mismatch`,
+    );
+    assert.ok(
+      tabs.every((t) => t.controls === "showcase-panel"),
+      `${locale.lang} all showcase tabs must control showcase-panel`,
     );
     assert.deepEqual(
       tabs.map((t) => t.selected),
-      ["true", "false"],
-      `${locale.lang} edit-highlight tab must be selected by default`,
+      spec.tabIds.map((id) => String(id === spec.defaultTabId)),
+      `${locale.lang} default selected tab mismatch`,
     );
 
-    const sources = [...section.innerHtml.matchAll(/<source\b[^>]*>/gi)].map((m) => ({
-      srcSet: getAttr(m[0], "srcset"),
-      media: getAttr(m[0], "media"),
-    }));
-    assert.deepEqual(
-      sources,
-      [
-        { srcSet: "/app-edit-highlight-dark.png", media: "(prefers-color-scheme: dark)" },
-        { srcSet: "/app-translate-dark.png", media: "(prefers-color-scheme: dark)" },
-      ],
-      `${locale.lang} feature showcase dark <source> entries mismatch`,
+    // Live interactive demo windows are rendered cleanly in the showcase DOM.
+    assert.match(
+      section.innerHtml,
+      /data-demo-kind="edit-highlight"/,
+      `${locale.lang} missing edit-highlight live demo container`,
     );
-
-    const imgs = [...section.innerHtml.matchAll(/<img\b[^>]*>/gi)].map((m) => ({
-      src: getAttr(m[0], "src"),
-      alt: getAttr(m[0], "alt"),
-      width: getAttr(m[0], "width"),
-      height: getAttr(m[0], "height"),
-    }));
-    assert.deepEqual(
-      imgs,
-      [
-        { src: "/app-edit-highlight-light.png", alt: spec.activeAlt, width: "1600", height: "1120" },
-        { src: "/app-translate-light.png", alt: "", width: "1600", height: "1120" },
-      ],
-      `${locale.lang} feature showcase light <img> entries mismatch`,
+    assert.match(
+      section.innerHtml,
+      /data-demo-kind="translate"/,
+      `${locale.lang} missing translate live demo container`,
     );
-
     assert.ok(
-      html.includes(spec.translateAlt),
-      `${locale.lang} exported page payload must include localized translation alt text`,
+      section.innerHtml.includes(spec.replayLabel),
+      `${locale.lang} missing localized Replay control label (${spec.replayLabel})`,
+    );
+    assert.match(
+      section.innerHtml,
+      /class="demo-translate-btn"[^>]*aria-pressed="false"/,
+      `${locale.lang} missing interactive translate toggle button`,
+    );
+    assert.ok(
+      section.innerHtml.includes(spec.translateLabel),
+      `${locale.lang} missing localized Translate control label (${spec.translateLabel})`,
     );
 
+    // Honest live-demo captions (indices 2 and 3 correspond to edit-highlight & translate).
     const captions = [...section.innerHtml.matchAll(/<p\b[^>]*class="showcase-caption"[^>]*>([\s\S]*?)<\/p>/gi)].map(
       (m) => decodeHtml(m[1]),
     );
-    assert.deepEqual(captions, spec.captions, `${locale.lang} feature showcase captions mismatch`);
+    assert.equal(captions.length, 7, `${locale.lang} expected 7 showcase captions`);
+    assert.match(captions[2], spec.editCaption, `${locale.lang} edit-highlight caption must identify live web demo`);
+    assert.match(captions[3], spec.translateCaption, `${locale.lang} translate caption must identify live web demo`);
+
+    // Static screenshot tabs retain 5 light/dark <picture> pairs (no removed static PNGs).
+    const sources = [...section.innerHtml.matchAll(/<source\b[^>]*>/gi)].map((m) => getAttr(m[0], "srcset"));
+    assert.equal(sources.length, 5, `${locale.lang} expected 5 static screenshot <source> entries`);
+    for (const src of sources) {
+      assert.doesNotMatch(src ?? "", /edit-highlight|translate/, `${locale.lang} must not reference removed static PNGs`);
+    }
   }
 });
