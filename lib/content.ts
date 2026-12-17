@@ -32,6 +32,24 @@ export const FAQ_IDS = [
 
 export type FaqId = (typeof FAQ_IDS)[number];
 
+// Visual feature showcase entries shared across all locales. Adding a new
+// entry here (such as Mermaid rendering) and matching localized copy in each
+// locale's featureShowcase.items adds a tab without changing layout markup.
+export const FEATURE_SHOWCASE_ITEMS = [
+  {
+    id: "edit-highlight",
+    lightSrc: "/app-edit-highlight-light.png",
+    darkSrc: "/app-edit-highlight-dark.png",
+  },
+  {
+    id: "translate",
+    lightSrc: "/app-translate-light.png",
+    darkSrc: "/app-translate-dark.png",
+  },
+] as const;
+
+export type FeatureShowcaseId = (typeof FEATURE_SHOWCASE_ITEMS)[number]["id"];
+
 // Home path for each locale (trailingSlash-consistent).
 export const LANG_HOME: Record<Lang, string> = {
   en: "/",
@@ -68,6 +86,19 @@ export interface Content {
     items: { title: string; body: string }[];
     /** Small-print line under the grid for the table-stakes features. */
     also: string;
+  };
+  featureShowcase: {
+    heading: string;
+    ariaLabel: string;
+    defaultId: FeatureShowcaseId;
+    items: Record<
+      FeatureShowcaseId,
+      {
+        label: string;
+        caption: string;
+        alt: string;
+      }
+    >;
   };
   nonGoals: {
     heading: string;
@@ -182,6 +213,25 @@ export const content: Record<Lang, Content> = {
       ],
       also:
         "Also: undo, Find & Replace, spell check, drag-and-drop, word wrap, optional line numbers, and light or dark along with the system.",
+    },
+    featureShowcase: {
+      heading: "Still just one window.",
+      ariaLabel: "Tilde feature showcase",
+      defaultId: "edit-highlight",
+      items: {
+        "edit-highlight": {
+          label: "Edit Highlighting",
+          caption:
+            "When another app updates an open file, Tilde reloads it and gently highlights the changed words before fading out.",
+          alt: "plan.md open in Tilde's editor, with externally changed words highlighted softly in yellow",
+        },
+        translate: {
+          label: "Translation",
+          caption:
+            "Translate a document in Reader mode with Apple's built-in macOS Translation (macOS 15+), keeping code and formatting intact.",
+          alt: "README.ja.md translated into English in Tilde's Reader mode, with inline code, bold text, blockquote, and code block preserved",
+        },
+      },
     },
     nonGoals: {
       heading: "What Tilde won't do.",
@@ -347,6 +397,25 @@ export const content: Record<Lang, Content> = {
       ],
       also:
         "그 밖에도: 실행 취소, 찾기 및 바꾸기, 맞춤법 검사, 드래그 앤 드롭, 자동 줄 바꿈, 켜고 끌 수 있는 줄 번호, 시스템 설정을 따르는 라이트·다크 모드.",
+    },
+    featureShowcase: {
+      heading: "여전히, 창 하나 그대로.",
+      ariaLabel: "Tilde 기능 미리보기",
+      defaultId: "edit-highlight",
+      items: {
+        "edit-highlight": {
+          label: "변경 하이라이트",
+          caption:
+            "다른 앱이 열어 둔 파일을 수정하면 Tilde가 바로 다시 불러와 바뀐 단어만 잠시 노랗게 표시해요.",
+          alt: "Tilde 에디터에서 연 plan.md. 외부에서 바뀐 단어들이 노란 하이라이트로 표시되어 있어요",
+        },
+        translate: {
+          label: "번역",
+          caption:
+            "Reader 모드에서 macOS 기본 제공 Apple 번역(macOS 15+)으로 문서를 바로 번역해요. 코드와 서식은 그대로 유지돼요.",
+          alt: "Tilde Reader 모드에서 번역된 README.ja.md. 인라인 코드, 굵은 글씨, 인용문, 코드 블록 서식이 그대로 유지되어 있어요",
+        },
+      },
     },
     nonGoals: {
       heading: "Tilde가 하지 않는 것.",
@@ -514,6 +583,25 @@ export const content: Record<Lang, Content> = {
       also:
         "そのほか：取り消し、検索と置換、スペルチェック、ドラッグ＆ドロップ、行の折り返し、表示を切り替えられる行番号、システムに連動するライト／ダークモード。",
     },
+    featureShowcase: {
+      heading: "それでも、ウインドウひとつ。",
+      ariaLabel: "Tildeの機能プレビュー",
+      defaultId: "edit-highlight",
+      items: {
+        "edit-highlight": {
+          label: "変更ハイライト",
+          caption:
+            "開いているファイルがほかのアプリで更新されると、自動で再読み込みし、変わった単語を淡い黄色でそっと示します。",
+          alt: "Tildeのエディタで開いたplan.md。外部で書き換わった単語が淡い黄色でハイライトされている",
+        },
+        translate: {
+          label: "翻訳",
+          caption:
+            "Readerモードのまま、macOS標準のApple翻訳（macOS 15+）で書類を翻訳します。コードや書式は崩れません。",
+          alt: "TildeのReaderモードで翻訳表示したREADME.ja.md。インラインコードや太字、引用、コードブロックの書式が保たれている",
+        },
+      },
+    },
     nonGoals: {
       heading: "Tildeがしないこと。",
       list: [
@@ -678,6 +766,25 @@ export const content: Record<Lang, Content> = {
       ],
       also:
         "此外：撤销、查找与替换、拼写检查、拖放、自动换行、可开关的行号，以及跟随系统切换的浅色/深色外观。",
+    },
+    featureShowcase: {
+      heading: "依然，只是一个窗口。",
+      ariaLabel: "Tilde 功能展示",
+      defaultId: "edit-highlight",
+      items: {
+        "edit-highlight": {
+          label: "变更高亮",
+          caption:
+            "其他应用修改了已打开的文件时，Tilde 会自动重新加载，并将变动的词语短暂以淡黄色标出。",
+          alt: "在 Tilde 编辑器中打开的 plan.md，外部修改过的词语以淡黄色高亮标出",
+        },
+        translate: {
+          label: "翻译",
+          caption:
+            "在阅读模式中直接调用 macOS 内置的 Apple 翻译（macOS 15+）翻译文稿，代码与排版保持原样。",
+          alt: "在 Tilde 阅读模式中翻译后的 README.ja.md，行内代码、粗体、引用与代码块格式均保持原样",
+        },
+      },
     },
     nonGoals: {
       heading: "Tilde 不做的事。",

@@ -9,6 +9,7 @@ import {
   APP_STORE_URL,
   BREW_COMMAND,
   content,
+  FEATURE_SHOWCASE_ITEMS,
   GITHUB_URL,
   LANG_HOME,
   LICENSE_URL,
@@ -17,6 +18,10 @@ import {
 
 export default function Landing({ lang }: { lang: Lang }) {
   const t = content[lang];
+  const featureShowcaseItems = FEATURE_SHOWCASE_ITEMS.map((entry) => ({
+    ...entry,
+    ...t.featureShowcase.items[entry.id],
+  }));
 
   return (
     <>
@@ -82,6 +87,17 @@ export default function Landing({ lang }: { lang: Lang }) {
             ))}
           </div>
           <p className="features-also">{t.features.also}</p>
+        </section>
+
+        <section id="highlights" className="feature-showcase">
+          <h2 className="section-heading">{t.featureShowcase.heading}</h2>
+          <ShowcaseTabs
+            items={featureShowcaseItems}
+            ariaLabel={t.featureShowcase.ariaLabel}
+            defaultId={t.featureShowcase.defaultId}
+            idPrefix="feature-showcase"
+            tabsPosition="top"
+          />
         </section>
 
         <section className="nongoals">

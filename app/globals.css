@@ -338,6 +338,38 @@ a {
   margin-top: 1.75rem;
 }
 
+.showcase-tabs[data-position="top"] {
+  margin: 1.5rem 0 1.75rem;
+}
+
+.showcase-caption-stack {
+  display: grid;
+  max-width: 38rem;
+  margin: 1.5rem auto 0;
+  text-align: center;
+}
+
+.showcase-caption {
+  grid-area: 1 / 1;
+  font-size: 0.9375rem;
+  color: var(--fg-secondary);
+  text-wrap: pretty;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 280ms ease-out;
+}
+
+.showcase-caption[data-active] {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (max-width: 640px) {
+  .showcase-caption-stack {
+    margin-top: 0;
+  }
+}
+
 /* The single selection pill that slides between tabs. */
 .showcase-tab-indicator {
   position: absolute;
@@ -378,9 +410,15 @@ a {
 
 @media (prefers-reduced-motion: reduce) {
   .showcase-frame,
+  .showcase-caption,
   .showcase-tab-indicator[data-settled] {
     transition: none;
   }
+}
+
+.feature-showcase {
+  max-width: 46rem;
+  margin: 10rem auto 0;
 }
 
 /* ---- Sections ---- */
