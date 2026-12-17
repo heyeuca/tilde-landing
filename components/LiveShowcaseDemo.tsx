@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties, ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   EditDiff,
@@ -39,10 +40,51 @@ function TrafficLights() {
   );
 }
 
+/** Shared macOS Tahoe Tilde window shell used by all live interactive demos
+ *  (Edit Highlighting, Translation, and future Mermaid demos) so every demo
+ *  shares pixel-aligned proportions and chrome with the real app captures. */
+function MacWindow({
+  filename,
+  regionLabel,
+  demoKind,
+  toolbar,
+  reducedMotion,
+  dataAttrs,
+  children,
+}: {
+  filename: string;
+  regionLabel: string;
+  demoKind: LiveDemoId;
+  toolbar: ReactNode;
+  reducedMotion: boolean;
+  dataAttrs?: Record<string, string | undefined>;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className="demo-window"
+      role="region"
+      aria-label={regionLabel}
+      data-demo-kind={demoKind}
+      data-reduced-motion={reducedMotion ? "true" : undefined}
+      {...dataAttrs}
+    >
+      <div className="demo-titlebar">
+        <div className="demo-titlebar-left">
+          <TrafficLights />
+          <span className="demo-filename">{filename}</span>
+        </div>
+        <div className="demo-titlebar-right">{toolbar}</div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 function ReplayIcon() {
   return (
     <svg
-      className="demo-icon"
+      className="demo-icon demo-replay-icon"
       width="13"
       height="13"
       viewBox="0 0 16 16"
@@ -53,52 +95,95 @@ function ReplayIcon() {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M2.75 7.5a5.25 5.25 0 1 1 1.18 3.33" />
-      <path d="M2.75 3.75v3.75h3.75" />
+      <path d="M3.1 7.75a4.9 4.9 0 1 1 1.15 3.16" />
+      <path d="M3.1 4.1v3.65h3.65" />
     </svg>
   );
 }
 
-function TranslateIcon() {
+/** Authentic Apple SF Symbol-inspired translate speech-bubble glyph that
+ *  cross-fades cleanly between outline (original) and filled (translated). */
+function TranslateIcon({ active }: { active: boolean }) {
+  return (
+    <span className="demo-icon-swap" data-active={active ? "true" : "false"} aria-hidden="true">
+      <svg
+        className="demo-icon demo-icon-layer demo-icon-outline"
+        width="16"
+        height="16"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <rect x="2.25" y="2.75" width="9.25" height="8" rx="2.1" />
+        <path d="M5.4 8.45L6.9 4.9l1.5 3.55" />
+        <path d="M5.9 7.4h2" />
+        <rect
+          x="8.5"
+          y="7.75"
+          width="9.25"
+          height="8"
+          rx="2.1"
+          fill="var(--demo-glass-solid)"
+        />
+        <path d="M11 10.6h4.2" />
+        <path d="M13.1 9.55v1.05" />
+        <path d="M14.35 10.6c-.4 1.4-1.35 2.5-2.85 3.15" />
+        <path d="M11.95 11.45c.55.9 1.4 1.65 2.45 2.15" />
+      </svg>
+      <svg
+        className="demo-icon demo-icon-layer demo-icon-filled"
+        width="16"
+        height="16"
+        viewBox="0 0 20 20"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <rect
+          x="2.25"
+          y="2.75"
+          width="9.25"
+          height="8"
+          rx="2.1"
+          stroke="currentColor"
+          strokeWidth="1.35"
+        />
+        <path d="M5.4 8.45L6.9 4.9l1.5 3.55" stroke="currentColor" strokeWidth="1.35" />
+        <path d="M5.9 7.4h2" stroke="currentColor" strokeWidth="1.35" />
+        <rect x="8.25" y="7.5" width="9.75" height="8.5" rx="2.3" fill="currentColor" />
+        <path d="M11 10.6h4.2" stroke="var(--demo-glass-solid)" strokeWidth="1.35" />
+        <path d="M13.1 9.55v1.05" stroke="var(--demo-glass-solid)" strokeWidth="1.35" />
+        <path
+          d="M14.35 10.6c-.4 1.4-1.35 2.5-2.85 3.15"
+          stroke="var(--demo-glass-solid)"
+          strokeWidth="1.35"
+        />
+        <path
+          d="M11.95 11.45c.55.9 1.4 1.65 2.45 2.15"
+          stroke="var(--demo-glass-solid)"
+          strokeWidth="1.35"
+        />
+      </svg>
+    </span>
+  );
+}
+
+/** Filled SF Symbol book.fill matching Tilde's active Reader titlebar glyph. */
+function ReaderBookFillIcon() {
   return (
     <svg
       className="demo-icon"
       width="15"
       height="15"
       viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      fill="currentColor"
       aria-hidden="true"
     >
-      <path d="M3 5.5h7.5" />
-      <path d="M6.75 3.5v2" />
-      <path d="M8.75 5.5c-.6 2.6-2.3 4.95-5 6.4" />
-      <path d="M4.9 7.8c.9 1.35 2.15 2.55 3.65 3.45" />
-      <path d="M10.5 16.5l3.25-8 3.25 8" />
-      <path d="M11.65 13.75h4.2" />
-    </svg>
-  );
-}
-
-function ReaderIcon() {
-  return (
-    <svg
-      className="demo-icon"
-      width="14"
-      height="14"
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M3 4.75A1.75 1.75 0 0 1 4.75 3h3.5A2.75 2.75 0 0 1 11 5.75v10.75a2 2 0 0 0-2-2H4.75A1.75 1.75 0 0 1 3 12.75v-8Z" />
-      <path d="M17 4.75A1.75 1.75 0 0 0 15.25 3h-3.5A2.75 2.75 0 0 0 9 5.75v10.75a2 2 0 0 1 2-2h4.25A1.75 1.75 0 0 0 17 12.75v-8Z" />
+      <path d="M3.25 4.25A1.75 1.75 0 0 1 5 2.5h2.6c1.05 0 1.9.65 2.05 1.65v11.6c-.45-.5-1.18-.8-2.05-.8H5a1.75 1.75 0 0 1-1.75-1.75v-8.95Z" />
+      <path d="M16.75 4.25A1.75 1.75 0 0 0 15 2.5h-2.6c-1.05 0-1.9.65-2.05 1.65v11.6c.45-.5 1.18-.8 2.05-.8H15a1.75 1.75 0 0 0 1.75-1.75v-8.95Z" />
     </svg>
   );
 }
@@ -106,15 +191,22 @@ function ReaderIcon() {
 function DiffWord({
   diff,
   phase,
+  order,
 }: {
   diff: EditDiff;
   phase: HighlightPhase;
+  order: number;
 }) {
   if (phase === "before") {
-    return <span>{diff.before}</span>;
+    return <span className="demo-diff-word">{diff.before}</span>;
   }
+  const style = { "--mark-delay": `${order * 35}ms` } as CSSProperties;
   return (
-    <mark className="demo-mark" data-lit={phase === "lit" ? "true" : "false"}>
+    <mark
+      className="demo-mark"
+      data-lit={phase === "lit" ? "true" : "false"}
+      style={style}
+    >
       {diff.after}
     </mark>
   );
@@ -148,7 +240,7 @@ function EditHighlightDemo({
         setPhase("lit");
         const t2 = window.setTimeout(() => {
           setPhase("faded");
-        }, 2600);
+        }, 2200);
         timersRef.current.push(t2);
       }, initialDelayMs);
       timersRef.current.push(t1);
@@ -166,7 +258,7 @@ function EditHighlightDemo({
       setPhase("lit");
       return;
     }
-    scheduleCycle(runKey === 0 ? 600 : 420);
+    scheduleCycle(runKey === 0 ? 620 : 340);
     return clearTimers;
   }, [active, reducedMotion, runKey, scheduleCycle, clearTimers]);
 
@@ -187,40 +279,29 @@ function EditHighlightDemo({
   const [b0, b1, b2, b3] = content.bullets;
 
   return (
-    <div
-      className="demo-window"
-      role="region"
-      aria-label={content.regionLabel}
-      data-demo-kind="edit-highlight"
-      data-demo-phase={phase}
-      data-reduced-motion={reducedMotion ? "true" : undefined}
-    >
-      <div className="demo-titlebar">
-        <div className="demo-titlebar-left">
-          <TrafficLights />
-          <span className="demo-filename">{content.filename}</span>
-        </div>
-        <div className="demo-titlebar-right">
-          <span
-            className="demo-status"
-            data-lit={phase === "lit" ? "true" : undefined}
-            aria-live="polite"
-          >
-            {phase === "lit" && <i className="demo-status-dot" aria-hidden="true" />}
+    <MacWindow
+      filename={content.filename}
+      regionLabel={content.regionLabel}
+      demoKind="edit-highlight"
+      reducedMotion={reducedMotion}
+      dataAttrs={{ "data-demo-phase": phase }}
+      toolbar={
+        <>
+          <span className="sr-only" aria-live="polite">
             {phase === "lit" ? content.statusLit : content.statusIdle}
           </span>
           <button
             type="button"
-            className="demo-control-btn"
+            className="demo-glass-btn"
             onClick={handleAction}
             tabIndex={active ? 0 : -1}
           >
             <ReplayIcon />
             <span>{buttonLabel}</span>
           </button>
-        </div>
-      </div>
-
+        </>
+      }
+    >
       <div className="demo-body demo-editor">
         <p className="demo-md-h1">
           <span className="demo-md-syntax" aria-hidden="true">
@@ -235,15 +316,15 @@ function EditHighlightDemo({
             **
           </span>
           <strong>
-            <DiffWord diff={content.introBold} phase={phase} />
+            <DiffWord diff={content.introBold} phase={phase} order={0} />
           </strong>
           <span className="demo-md-syntax" aria-hidden="true">
             **
           </span>
           {content.introMiddle}
-          <DiffWord diff={content.introBuild} phase={phase} />
+          <DiffWord diff={content.introBuild} phase={phase} order={1} />
           {content.introAfterBuild}
-          <DiffWord diff={content.introCheck} phase={phase} />
+          <DiffWord diff={content.introCheck} phase={phase} order={2} />
           {content.introEnd}
         </p>
 
@@ -256,39 +337,41 @@ function EditHighlightDemo({
 
         <ul className="demo-md-list">
           <li>
-            <span className="demo-md-syntax" aria-hidden="true">
+            <span className="demo-md-bullet" aria-hidden="true">
               -{" "}
             </span>
             {b0}
           </li>
           <li>
-            <span className="demo-md-syntax" aria-hidden="true">
+            <span className="demo-md-bullet" aria-hidden="true">
               -{" "}
             </span>
             {b1}
           </li>
           <li>
-            <span className="demo-md-syntax" aria-hidden="true">
+            <span className="demo-md-bullet" aria-hidden="true">
               -{" "}
             </span>
             {b2.prefix}
-            <DiffWord diff={b2.diff} phase={phase} />
+            <DiffWord diff={b2.diff} phase={phase} order={3} />
             {b2.suffix}
           </li>
           <li>
-            <span className="demo-md-syntax" aria-hidden="true">
+            <span className="demo-md-bullet" aria-hidden="true">
               -{" "}
             </span>
             {b3.prefix}
-            <span className="demo-md-syntax" aria-hidden="true">
-              `
-            </span>
-            <code className="demo-inline-code">{b3.code}</code>
-            <span className="demo-md-syntax" aria-hidden="true">
-              `
+            <span className="demo-md-code-wrap">
+              <span className="demo-md-syntax" aria-hidden="true">
+                `
+              </span>
+              <code className="demo-inline-code">{b3.code}</code>
+              <span className="demo-md-syntax" aria-hidden="true">
+                `
+              </span>
             </span>
             {b3.middle}
-            <DiffWord diff={b3.diff} phase={phase} />
+            <DiffWord diff={b3.diff} phase={phase} order={4} />
             {b3.suffix}
           </li>
         </ul>
@@ -298,12 +381,26 @@ function EditHighlightDemo({
             &gt;{" "}
           </span>
           {content.quotePrefix}
-          <DiffWord diff={content.quoteDiff} phase={phase} />
+          <DiffWord diff={content.quoteDiff} phase={phase} order={5} />
           {content.quoteSuffix}
         </p>
       </div>
-    </div>
+    </MacWindow>
   );
+}
+
+function SyntaxBrewCode({ command }: { command: string }) {
+  const parts = command.split(" ");
+  if (parts.length === 3 && parts[0] === "brew") {
+    return (
+      <code>
+        <span className="demo-tok-kw">{parts[0]}</span>{" "}
+        <span className="demo-tok-fn">{parts[1]}</span>{" "}
+        <span className="demo-tok-str">{parts[2]}</span>
+      </code>
+    );
+  }
+  return <code>{command}</code>;
 }
 
 function TranslateDemo({
@@ -316,64 +413,93 @@ function TranslateDemo({
   reducedMotion: boolean;
 }) {
   const [translated, setTranslated] = useState(false);
+  const [displayedTranslated, setDisplayedTranslated] = useState(false);
+  const [swapping, setSwapping] = useState(false);
   const userInteractedRef = useRef(false);
-  const timerRef = useRef<number | null>(null);
+  const autoTimerRef = useRef<number | null>(null);
+  const swapTimerRef = useRef<number | null>(null);
+
+  const clearAutoTimer = useCallback(() => {
+    if (autoTimerRef.current !== null) {
+      window.clearTimeout(autoTimerRef.current);
+      autoTimerRef.current = null;
+    }
+  }, []);
+
+  const clearSwapTimer = useCallback(() => {
+    if (swapTimerRef.current !== null) {
+      window.clearTimeout(swapTimerRef.current);
+      swapTimerRef.current = null;
+    }
+  }, []);
+
+  // Reversible CSS transition between original and translated prose:
+  // gently fades out (130ms), swaps text, and settles in (220ms), while
+  // keeping the code block completely untouched and rock-steady.
+  const applyTranslation = useCallback(
+    (next: boolean) => {
+      setTranslated(next);
+      clearSwapTimer();
+      if (reducedMotion) {
+        setSwapping(false);
+        setDisplayedTranslated(next);
+        return;
+      }
+      setSwapping(true);
+      swapTimerRef.current = window.setTimeout(() => {
+        setDisplayedTranslated(next);
+        setSwapping(false);
+        swapTimerRef.current = null;
+      }, 130);
+    },
+    [clearSwapTimer, reducedMotion],
+  );
 
   useEffect(() => {
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
+    clearAutoTimer();
+    clearSwapTimer();
     if (!active) {
       userInteractedRef.current = false;
       setTranslated(false);
+      setDisplayedTranslated(false);
+      setSwapping(false);
       return;
     }
     if (reducedMotion || userInteractedRef.current) {
       return;
     }
-    timerRef.current = window.setTimeout(() => {
-      setTranslated(true);
-    }, 1050);
+    autoTimerRef.current = window.setTimeout(() => {
+      applyTranslation(true);
+    }, 1150);
 
     return () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-        timerRef.current = null;
-      }
+      clearAutoTimer();
+      clearSwapTimer();
     };
-  }, [active, reducedMotion]);
+  }, [active, reducedMotion, applyTranslation, clearAutoTimer, clearSwapTimer]);
 
   const handleToggle = () => {
     userInteractedRef.current = true;
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-    setTranslated((prev) => !prev);
+    clearAutoTimer();
+    applyTranslation(!translated);
   };
 
-  const doc = translated ? content.translated : content.original;
+  const doc = displayedTranslated ? content.translated : content.original;
+  const proseState = swapping ? "swapping" : "idle";
 
   return (
-    <div
-      className="demo-window"
-      role="region"
-      aria-label={content.regionLabel}
-      data-demo-kind="translate"
-      data-translated={translated ? "true" : "false"}
-      data-reduced-motion={reducedMotion ? "true" : undefined}
-    >
-      <div className="demo-titlebar">
-        <div className="demo-titlebar-left">
-          <TrafficLights />
-          <span className="demo-filename">{content.filename}</span>
-        </div>
-        <div className="demo-titlebar-right">
-          <span className="demo-status" aria-live="polite">
+    <MacWindow
+      filename={content.filename}
+      regionLabel={content.regionLabel}
+      demoKind="translate"
+      reducedMotion={reducedMotion}
+      dataAttrs={{ "data-translated": translated ? "true" : "false" }}
+      toolbar={
+        <>
+          <span className="sr-only" aria-live="polite">
             {translated ? content.statusTranslated : content.statusOriginal}
           </span>
-          <div className="demo-toolbar-pill">
+          <div className="demo-glass-capsule">
             <button
               type="button"
               className="demo-translate-btn"
@@ -381,24 +507,25 @@ function TranslateDemo({
               onClick={handleToggle}
               tabIndex={active ? 0 : -1}
             >
-              <TranslateIcon />
-              <span>
+              <TranslateIcon active={translated} />
+              <span className="demo-translate-label">
                 {translated ? content.originalLabel : content.translateLabel}
               </span>
             </button>
+            <span className="demo-glass-divider" aria-hidden="true" />
             <span
               className="demo-reader-glyph"
               title={content.readerTitle}
               aria-hidden="true"
             >
-              <ReaderIcon />
+              <ReaderBookFillIcon />
             </span>
           </div>
-        </div>
-      </div>
-
+        </>
+      }
+    >
       <div className="demo-body demo-reader" lang={doc.lang}>
-        <div key={translated ? "translated" : "original"} className="demo-reader-flow">
+        <div className="demo-prose-swap" data-state={proseState}>
           <h3 className="demo-reader-h1">{doc.title}</h3>
           <p className="demo-reader-p">
             {doc.introBefore}
@@ -419,13 +546,19 @@ function TranslateDemo({
               {doc.bullet2AfterCode}
             </li>
           </ul>
-          <pre className="demo-code-block">
-            <code>{content.codeBlock}</code>
-          </pre>
+        </div>
+
+        {/* Code block stays outside the prose swap so visitors directly see
+            code and formatting stay rock-steady while prose translates. */}
+        <pre className="demo-code-block" lang="en">
+          <SyntaxBrewCode command={content.codeBlock} />
+        </pre>
+
+        <div className="demo-prose-swap" data-state={proseState}>
           <p className="demo-reader-footer">{doc.footer}</p>
         </div>
       </div>
-    </div>
+    </MacWindow>
   );
 }
 
